@@ -70,10 +70,10 @@ export class EventRegister {
     const routeRegistry = Object.values(views)
       .map((view) => view.routes)
       .filter(Boolean);
-    const pathName = window.location.pathname;
+    const rawHash = window.location.hash.replace(/^#/, "");
+    const [pathName = "", hashSearch = ""] = rawHash.split("?");
     console.log(pathName);
-    const search = window.location.search;
-    const params = new URLSearchParams(search);
+    const params = new URLSearchParams(hashSearch);
     params.sort();
     const query = params.toString();
     const handlers = routeRegistry
