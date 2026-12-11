@@ -1,6 +1,6 @@
 import { IoTSiteWiseDTO } from "../weber-profile-dto/IoTSiteWiseDTO.js";
 import { SiteWiseDTO } from "../weber-profile-dto/SiteWiseDTO.js";
-import { IoTSiteWise } from "../weber-profile-entity/IotSiteWise.js";
+import { IoTSiteWise } from "../weber-profile-entity/IoTSiteWise.js";
 import {
   IoTSiteWiseActions,
   IoTSiteWiseEndpoints,
