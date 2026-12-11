@@ -19,7 +19,7 @@ export class SpringSecurityService extends ProjectService {
     const response = super.handleTerminal(project, result);
     if (response.success) {
       const { database } = super.getProjectFromEntity(project);
-      const { customers } = SpringSecurityDTO.from(result);
+      const { customers } = SpringSecurityDTO.from(result).to();
       super.putTableTogether(customers, database);
     } else return response;
   }
@@ -32,7 +32,7 @@ export class SpringSecurityService extends ProjectService {
     const rest = Object.keys(SpringSecurityRoutes);
     const schema = await this.#repo.getSecurityTableSchema(key);
     const table = super.putTableTogether(schema.data);
-    super.putProjectInSlide(button, slide, rest, table);
+    super.putProjectInSlide(key, slide, rest, table);
     this.#repo.putAuthGroupInClientDisplay(key);
   }
   async getBankCustomerById(auth, project, method, endpoint, id) {

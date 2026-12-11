@@ -92,7 +92,7 @@ export class MavenLibraryService extends ProjectService {
     const rest = Object.keys(MavenLibraryRoutes);
     const schemas = await this.#repo.getMavenLibraryTableSchema(button.name);
     const tables = super.putTableTogether(schemas.data);
-    super.putProjectInSlide(button, slide, rest, tables);
+    super.putProjectInSlide(key, slide, rest, tables);
   }
 
   async putAuthorInBookById(project, method, endpoint, payload) {

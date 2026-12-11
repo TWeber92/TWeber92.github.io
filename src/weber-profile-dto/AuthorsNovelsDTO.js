@@ -6,7 +6,6 @@ export class AuthorsNovelsDTO {
 
   to() {
     this.allNovels = this.#result.flatMap((a) => a.novelDTOs ?? []);
-    console.log(this.allNovels);
     
     return {
       authors: [

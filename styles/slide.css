@@ -1,0 +1,78 @@
+/* ==========================================================================
+   SLIDE SHELL  (#projectSlide)
+   The fixed-size frame every project opens into: one main region (#dashboard
+   or #database), the project form, and #terminal as the constant footer.
+   Sibling of .slide-card: when one is [hidden] the other is shown.
+   ========================================================================== */
+
+#projectSlide {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: var(--slide-height);
+  background: var(--bg-panel);
+  border: 4px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+
+  &[hidden] {
+    display: none;
+  }
+
+  /* ::SCROLLBARS:: thin, horizontal only (vertical is hidden) */
+  & :is(#overlay, #dashboard, #database, #database .table)::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  & :is(#overlay, #dashboard, #database, #database .table)::-webkit-scrollbar:vertical {
+    display: none;
+    width: 0;
+  }
+
+  & :is(#overlay, #dashboard, #database, #database .table)::-webkit-scrollbar-thumb {
+    background: var(--text-dim);
+    border-radius: var(--radius-sm);
+  }
+
+  /* ::TERMINAL:: present in every project */
+  & #terminal {
+    flex-shrink: 0;
+    background: var(--bg-canvas);
+    border-top: 1px solid var(--border);
+    font-family: monospace;
+
+    & summary {
+      padding: 0.5rem 1rem;
+      background: var(--bg-panel);
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+
+      &:hover {
+        color: var(--text);
+      }
+    }
+
+    & pre {
+      margin: 0;
+      padding: 1rem;
+      max-height: 200px;
+      overflow-y: auto;
+      color: var(--phosphor);
+
+      & code {
+        color: var(--phosphor);
+      }
+
+      &[data-status^="4"] code {
+        color: var(--warn);
+      }
+
+      &[data-status^="5"] code {
+        color: var(--crit);
+      }
+    }
+  }
+}

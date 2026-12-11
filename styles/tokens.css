@@ -1,0 +1,79 @@
+/* ==========================================================================
+   TOKENS  (load first)
+   One place for the palette, type and radii. Every other file reads from
+   here, so the theme changes in one spot. Channel tokens (--*-rgb) exist so
+   translucent colors can be written as rgb(var(--phosphor-rgb) / 0.35).
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ::TYPE:: */
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --font-display: "Courier New", monospace; /* carousel cards */
+
+  /* ::PHOSPHOR GREENS:: overlay terminal theme */
+  --phosphor: #22c55e;
+  --phosphor-rgb: 34 197 94;
+  --phosphor-bright: #4ade80;
+  --phosphor-soft: #86efac;
+  --phosphor-pale: #bbf7d0;
+  --phosphor-mist: #dcfce7;
+  --phosphor-press: #16a34a;
+  --phosphor-mid: #15803d;
+  --phosphor-edge: #166534;
+  --phosphor-deep: #14532d;
+  --phosphor-ink: #052e16; /* dark text on a green fill */
+  --text-hi: #ecfdf5;
+
+  /* ::TERMINAL SURFACES:: */
+  --bg-top: #060d09;
+  --bg-bottom: #040806;
+  --surface-0: #040906;
+  --surface-1: #08120c;
+  --surface-2: #0a1a10;
+  --surface-hover: #0d2415;
+  --surface-btn: #09130d;
+  --surface-crit: #140a0a;
+
+  /* ::STATUS:: */
+  --warn: #f59e0b;
+  --warn-rgb: 245 158 11;
+  --crit: #ef4444;
+  --crit-rgb: 239 68 68;
+  --info: #22d3ee;
+  --info-rgb: 34 211 238;
+  --stale: #6b7280;
+  --stale-rgb: 107 114 128;
+  --error: #f87171;
+
+  /* ::NEUTRALS:: carousel, slide, form, staging, database */
+  --bg-canvas: #111;
+  --bg-card: #18181b;
+  --bg-panel: #1e1e1e;
+  --bg-raised: #27272a;
+  --bg-header: #2d2d2d;
+  --bg-row-hover: #2a2d2e;
+  --border: #333;
+  --border-hi: #444;
+  --text: #d4d4d4;
+  --text-dim: #888;
+  --text-bright: #f4f4f5;
+
+  /* ::LAYOUT:: slide and carousel track both read this */
+  --slide-height: 80dvh;
+
+  /* ::SHAPE:: */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 16px;
+}
+
+/* tablets and phones: shorter slide (the carousel track follows via the token) */
+@media (min-resolution: 1.01dppx) and (max-width: 1024px) {
+  :root {
+    --slide-height: 60dvh;
+  }
+}

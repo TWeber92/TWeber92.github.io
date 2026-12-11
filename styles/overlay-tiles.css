@@ -1,0 +1,362 @@
+/* ==========================================================================
+   OVERLAY: TILES VIEW  (#overlay that contains #tiles)
+   Latest-reading overview for the selected asset. Scoped with
+   :has(> #tiles) so it loads alongside the other overlay files
+   with no conflicts and no JS class toggling.
+
+   Tile state is driven by attributes set in the repo:
+     data-status   ok | warning | critical | stale | uncertain
+     data-quality  GOOD | UNCERTAIN | BAD
+     data-drill    present when drill metadata is available
+   ========================================================================== */
+
+#dashboard #overlay:has(> #tiles) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* DOM order: #close, #tiles */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.875rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgb(var(--phosphor-rgb) / 0.08),
+      transparent 45%
+    ),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color: var(--phosphor-mist);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow: auto;
+  z-index: 100;
+  box-sizing: border-box;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+
+  /* ::CLOSE BUTTON:: */
+  & > #close {
+    justify-self: end;
+    align-self: start;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--phosphor-edge);
+    border-radius: 0.25rem;
+    background: var(--surface-btn);
+    color: var(--phosphor-soft);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--phosphor);
+      color: #000;
+      border-color: var(--phosphor);
+      box-shadow: 0 0 12px rgb(var(--phosphor-rgb) / 0.35);
+      outline: none;
+    }
+  }
+
+  /* ::TILE GRID:: */
+  & > #tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-auto-rows: min-content;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.25rem;
+  }
+
+  /* ::TILE:: (<label id="tile"> wrapping #tileFlip, #tileFront, #tileBack) */
+  & #tile {
+    --accent: var(--phosphor);
+    --accent-glow: rgb(var(--phosphor-rgb) / 0.35);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 9.5rem;
+    min-width: 0;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--phosphor-deep);
+    border-left: 3px solid var(--accent);
+    border-radius: 0.375rem;
+    background: var(--surface-1);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      background-color 140ms ease;
+
+    /* ::STATUS:: */
+    &[data-status="warning"] {
+      --accent: var(--warn);
+      --accent-glow: rgb(var(--warn-rgb) / 0.4);
+    }
+
+    &[data-status="critical"] {
+      --accent: var(--crit);
+      --accent-glow: rgb(var(--crit-rgb) / 0.45);
+      background: var(--surface-crit);
+      animation: tile-alert 2s ease-in-out infinite;
+    }
+
+    &[data-status="uncertain"] {
+      --accent: var(--info);
+      --accent-glow: rgb(var(--info-rgb) / 0.35);
+      border-left-style: dashed;
+    }
+
+    &[data-status="stale"] {
+      --accent: var(--stale);
+      --accent-glow: rgb(var(--stale-rgb) / 0.3);
+      border-left-style: dashed;
+
+      & #tileValue,
+      & #tileUnit {
+        opacity: 0.55;
+      }
+    }
+
+    /* Quality badge: shown whenever the reading is not GOOD */
+    &:not([data-quality="GOOD"])::after {
+      content: attr(data-quality);
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      padding: 0.05rem 0.35rem;
+      border: 1px solid var(--accent);
+      border-radius: 0.2rem;
+      color: var(--accent);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    &:hover,
+    &:has(#tileFlip:focus-visible) {
+      border-color: var(--accent);
+      background: var(--surface-2);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+
+  /* ::HIDDEN CHECKBOX TOGGLE:: */
+  & #tileFlip {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ::TILE FACES:: */
+  & #tileFront {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  & #tileBack {
+    display: none;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    padding-right: 0.25rem;
+    font-size: 0.68rem;
+    line-height: 1.3;
+    color: var(--phosphor-pale);
+    scrollbar-width: none; /* Firefox */
+
+    &::-webkit-scrollbar {
+      display: none; /* Chrome, Safari, Edge */
+    }
+
+    & #tileDrill {
+      display: block;
+      width: 100%;
+      margin-top: 0.25rem;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--phosphor-pale);
+      border-radius: 0.25rem;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        background: rgba(187, 247, 208, 0.14);
+        outline: 1px solid var(--phosphor-pale);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  /* Flip state driven natively by nested checkbox */
+  & #tileFlip:checked ~ #tileFront {
+    display: none;
+  }
+
+  & #tileFlip:checked ~ #tileBack {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* ::BACK FACE ROWS:: */
+  & #tileBack > [data-field] {
+    display: block;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid rgba(20, 83, 45, 0.45);
+    padding-bottom: 0.15rem;
+
+    &:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  & #tileBack > [data-field="status"] {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ::TILE FRONT TEXT:: */
+  & #tileName {
+    padding-right: 3.25rem; /* room for the quality badge */
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--phosphor-bright);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & #tileFront > span:nth-child(2) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  & #tileValue {
+    font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+    text-wrap: balance; /* long text values like a line name wrap evenly */
+  }
+
+  & #tileUnit {
+    font-size: 0.75rem;
+    color: var(--phosphor-soft);
+    opacity: 0.85;
+  }
+
+  & #tileMeta {
+    margin-top: auto; /* pin the age line to the bottom so tiles with and without a bar line up */
+    font-size: 0.68rem;
+    color: var(--phosphor-soft);
+    opacity: 0.7;
+  }
+
+  /* ::THRESHOLD BAR:: zone x/width and marker x are set by the repo */
+  & #tileBar {
+    display: block;
+    width: 100%;
+    height: 0.6rem;
+    overflow: visible;
+
+    & #zoneOk {
+      fill: var(--phosphor);
+      fill-opacity: 0.35;
+    }
+
+    & #zoneWarn {
+      fill: var(--warn);
+      fill-opacity: 0.55;
+    }
+
+    & #zoneCrit {
+      fill: var(--crit);
+      fill-opacity: 0.55;
+    }
+
+    & #marker {
+      fill: var(--text-hi);
+      filter: drop-shadow(0 0 2px rgba(236, 253, 245, 0.8));
+    }
+  }
+
+  /* ::MOBILE & COMPACT SCREENS:: */
+  @media (max-width: 768px) {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 600px) {
+    & > #tiles {
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.5rem;
+    }
+
+    & #tile {
+      padding: 0.6rem 0.7rem;
+    }
+  }
+}
+
+@keyframes tile-alert {
+  0%,
+  100% {
+    box-shadow: 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 12px rgb(var(--crit-rgb) / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dashboard #overlay #tile[data-status="critical"] {
+    animation: none;
+  }
+}

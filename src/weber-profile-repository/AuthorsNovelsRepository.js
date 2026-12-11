@@ -1,4 +1,9 @@
 import { DocumentClient } from "../weber-profile-client/DocumentClient.js";
+import {
+  CloudFlareException,
+  RenderAPIException,
+  WeberProfileError,
+} from "../weber-profile-exception/WeberProfileError.js";
 
 export class AuthorsNovelsRepository extends DocumentClient {
   constructor(view, render, profile) {
@@ -17,35 +22,89 @@ export class AuthorsNovelsRepository extends DocumentClient {
   }
 
   async getAuthorsNovelsTableSchema(project) {
-    return await this.#profile.GET(`/api/v1/project?projectName=${project}`);
+    const ex = new CloudFlareException({
+      operation: "getAuthorsNovelsTableSchema",
+    });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#profile.GET(
+      `/api/v1/project?projectName=${project}`,
+    );
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async getAllAuthors(endpoint, method) {
-    console.log(method, endpoint);
-    return await this.#render.GET(endpoint, method);
+    const ex = new RenderAPIException({ operation: "getAllAuthors" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.GET(endpoint, method);
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async getNovelsByAuthorName(endpoint, method) {
-    return await this.#render.GET(endpoint, method);
+    const ex = new RenderAPIException({ operation: "getNovelsByAuthorName" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.GET(endpoint, method);
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async getNovelsByAuthorAndYear(endpoint, method) {
-    return await this.#render.GET(endpoint, method);
+    const ex = new RenderAPIException({
+      operation: "getNovelsByAuthorAndYear",
+    });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.GET(endpoint, method);
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async postAuthorToNovels(endpoint, method, payload) {
-    return await this.#render.POST(endpoint, method, {}, payload);
+    const ex = new RenderAPIException({ operation: "postAuthorToNovels" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.POST(endpoint, method, {}, payload);
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async postNovelToCollection(endpoint, method, payload) {
-    return await this.#render.POST(endpoint, method, {}, payload);
+    const ex = new RenderAPIException({ operation: "postNovelToCollection" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.POST(endpoint, method, {}, payload);
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async putNewAuthorNameById(endpoint, method) {
-    return await this.#render.PUT(endpoint, method);
+    const ex = new RenderAPIException({ operation: "putNewAuthorNameById" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.PUT(endpoint, method);
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async putNovelData(endpoint, method, payload) {
-    return await this.#render.PUT(endpoint, method, {}, payload);
+    const ex = new RenderAPIException({ operation: "putNovelData" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.PUT(endpoint, method, {}, payload);
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async deleteAuthor(endpoint, method) {
-    return await this.#render.DELETE(endpoint, method);
+    const ex = new RenderAPIException({ operation: "deleteAuthor" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.DELETE(endpoint, method);
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async deleteNovel(endpoint, method) {
-    return await this.#render.DELETE(endpoint, method);
+    const ex = new RenderAPIException({ operation: "deleteNovel" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.DELETE(endpoint, method);
+    WeberProfileError.hideNode();
+    return result;
   }
 
   getAuthorsNovelsTablesFromDataBase(database) {

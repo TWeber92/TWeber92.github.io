@@ -1,10 +1,22 @@
+@import "./tokens.css";
 @import "./header.css";
+@import "./exception.css";
 @import "./carousel.css";
-@import "./project.css";
-@import "./sitewise.css";
+@import "./slide.css";
+@import "./form.css";
+@import "./staging.css";
+@import "./database.css";
+@import "./overlay-chart.css";
+@import "./overlay-tree.css";
+@import "./overlay-tiles.css";
+@import "./overlay-coin.css";
+@import "./member-card.css";
 
 body {
   height: 100%;
+  pointer-events: none;
+}
+svg {
   pointer-events: none;
 }
 body[data-overlay="true"]::before {
@@ -16,6 +28,9 @@ body[data-overlay="true"]::before {
   height: 100vh;
   background: rgba(0, 0, 0, 0.5);
   z-index: 4;
+}
+#close {
+  justify-self: end;
 }
 
 #projects,
@@ -56,3 +71,7 @@ body[data-overlay="true"]:has(#navMenu:not([hidden]))
   pointer-events: auto;
 }
 
+#staging[hidden],
+#overlay[hidden] {
+  display: none !important;
+}

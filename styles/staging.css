@@ -1,0 +1,330 @@
+/* ==========================================================================
+   STAGING  (#dashboard canvas + #staging)
+   The SiteWise launcher.
+     Stage 1  a centered "terminal" launcher button per line.
+     Stage 2  (:has(#assets)) the selected line as a banner with its machines
+              beneath. Each card carries a type tag (LINE / MACHINE), a status
+              LED, and [ ] brackets when selected, echoing the carousel.
+   Works with or without the #dashboard wrapper. Tiles live in
+   overlay-tiles.css.
+   ========================================================================== */
+
+/* ::CANVAS:: the SiteWise main region (overlays are laid over this) */
+#dashboard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.5rem;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgb(var(--phosphor-rgb) / 0.06),
+      transparent 45%
+    ),
+    var(--bg-canvas);
+  overflow-y: auto;
+}
+
+#staging {
+  /* Stage 1: centered launcher */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.25rem;
+  width: 100%;
+  min-height: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+
+  /* Stage 2: line banner + machines */
+  &:has(#assets) {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0;
+  }
+
+  /* ::STAGE 1:: launcher buttons */
+  & > button#line {
+    position: relative;
+    flex: 0 1 auto;
+    width: 100%;
+    max-width: 380px;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface-1);
+    color: var(--phosphor-mist);
+    border: 1px solid var(--phosphor-deep);
+    border-left: 3px solid var(--phosphor);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+    font-family: inherit;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+
+    &::before {
+      content: "[ ";
+      color: var(--phosphor);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    &::after {
+      content: " ]";
+      color: var(--phosphor);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--surface-hover);
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      outline: none;
+      transform: translateY(-2px);
+      box-shadow:
+        0 6px 12px -2px rgb(var(--phosphor-rgb) / 0.2),
+        inset 0 0 10px rgb(var(--phosphor-rgb) / 0.08);
+      text-shadow: 0 0 8px rgb(var(--phosphor-rgb) / 0.5);
+
+      &::before,
+      &::after {
+        opacity: 1;
+      }
+    }
+  }
+
+  /* Children keep their size; when the slide gets shorter (terminal open)
+     the canvas scrolls instead of squeezing them */
+  & > * {
+    flex-shrink: 0;
+  }
+
+  /* ::BACK:: circular */
+  & button#back {
+    align-self: flex-start;
+    flex: none;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    background: var(--surface-btn);
+    color: var(--phosphor-soft);
+    border: 1px solid var(--phosphor-edge);
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--phosphor);
+      color: #000;
+      border-color: var(--phosphor);
+      outline: none;
+      box-shadow: 0 0 10px rgb(var(--phosphor-rgb) / 0.4);
+    }
+  }
+
+  /* ::STAGE 2 GRID:: the line spans the row, machines fill beneath it */
+  & #assets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    gap: 1rem;
+    width: 100%;
+  }
+
+  /* ::EQUIPMENT CARD:: --accent follows status, --led colors the indicator */
+  & label {
+    --accent: var(--phosphor-edge);
+    --led: var(--stale);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 5.5rem;
+    padding: 1.5rem 2.25rem 1.25rem;
+    background: var(--surface-1);
+    color: var(--phosphor-mist);
+    border: 1px solid var(--phosphor-deep);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+    box-sizing: border-box;
+    font-family: inherit;
+    line-height: 1.4;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    /* The radio is the state, the card is the control */
+    & input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Type tag: LINE / MACHINE */
+    &::before {
+      content: "MACHINE";
+      position: absolute;
+      top: 0.5rem;
+      left: 0.75rem;
+      color: var(--phosphor-bright);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      opacity: 0.8;
+    }
+
+    /* Status LED */
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0.55rem;
+      right: 0.65rem;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--led);
+      box-shadow: 0 0 6px var(--led);
+    }
+
+    /* Selection brackets flank the card */
+    & > span::before,
+    & > span::after {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--phosphor);
+      font-size: 1.5rem;
+      font-weight: 300;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    & > span::before {
+      content: "[";
+      left: 0.7rem;
+    }
+
+    & > span::after {
+      content: "]";
+      right: 0.7rem;
+    }
+
+    &:hover,
+    &:has(input:focus-visible) {
+      background: var(--surface-hover);
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      box-shadow: 0 0 12px rgb(var(--phosphor-rgb) / 0.18);
+
+      & > span::before,
+      & > span::after {
+        opacity: 0.6;
+      }
+    }
+
+    /* Selected */
+    &:has(input:checked) {
+      background: var(--surface-2);
+      border-color: var(--phosphor);
+      color: var(--text-hi);
+      box-shadow:
+        0 0 14px rgb(var(--phosphor-rgb) / 0.22),
+        inset 0 0 12px rgb(var(--phosphor-rgb) / 0.08);
+
+      & > span::before,
+      & > span::after {
+        opacity: 1;
+      }
+    }
+
+    /* Status: running */
+    &:has(input.status-1) {
+      --accent: var(--phosphor);
+      --led: var(--phosphor);
+
+      &::after {
+        animation: led-pulse 2.4s ease-in-out infinite;
+      }
+    }
+
+    /* Status: fault / stopped */
+    &:has(input.status-0) {
+      --accent: var(--crit);
+      --led: var(--crit);
+      background: var(--surface-crit);
+
+      &:hover,
+      &:has(input:checked) {
+        border-color: var(--crit);
+        box-shadow: 0 0 12px rgb(var(--crit-rgb) / 0.25);
+      }
+    }
+  }
+
+  /* The line is the banner: full row, centered, with a taller card */
+  & label#parent {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 520px);
+    min-height: 6.5rem;
+
+    &::before {
+      content: "LINE";
+    }
+  }
+
+  /* ::COMPACT SCREENS:: */
+  @media (max-width: 600px) {
+    & label {
+      padding: 1.5rem 1.75rem 1.1rem;
+    }
+
+    & label#parent {
+      width: 100%;
+    }
+  }
+}
+
+@keyframes led-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 4px var(--led);
+  }
+  50% {
+    box-shadow: 0 0 10px var(--led);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #staging label::after {
+    animation: none !important;
+  }
+}

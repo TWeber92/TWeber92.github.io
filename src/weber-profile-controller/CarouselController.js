@@ -6,20 +6,28 @@ export class CarouselController {
   #service;
 
   getCarouselSlides(req, res) {
-    const data = this.#service.getCarouselSlides(req);
-    res.obj(data);
+    const button = req.body.button;
+    console.log(button.name);
+    
+    const result = this.#service.getCarouselSlides(button.name);
+    res.obj(result || null);
   }
   putCarouselAssemblyinNav(req, res) {
-    this.#service.putCarouselAssemblyinNav(req);
-    res.obj(null);
+    console.log("I was first");
+    
+    const result = this.#service.putCarouselAssemblyinNav(req);
+    res.obj(result || null);
   }
 
   postPreviousProjectSlide(req, res) {
-    this.#service.postPreviousProjectSlide(req);
-    res.obj(null);
+    const result = this.#service.postPreviousProjectSlide(req);
+    console.log(result);
+    
+    res.obj(result || null);
   }
   postNextProjectSlide(req, res) {
-    this.#service.postNextProjectSlide(req);
-    res.obj(null);
+    const result = this.#service.postNextProjectSlide(req);
+    console.log(result);
+    res.obj(result || null);
   }
 }

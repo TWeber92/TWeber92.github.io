@@ -1,4 +1,4 @@
-import { BrowserClient } from "./BrowserClient.js";
+import { BrowserClient } from "../weber-profile-client/BrowserClient.js";
 
 export class BrowserRepository extends BrowserClient {
   constructor() {

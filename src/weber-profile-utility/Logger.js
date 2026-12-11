@@ -29,10 +29,14 @@ export class Logger {
       const entry = Logger.log(data.message, data.meta);
       console.info(`🔵 [INFO] ${entry}`);
     });
-    
+
     Logger.on("debug", (data) => {
       const entry = Logger.log(data.message, data.meta);
-      console.debug(`🟣 [DEBUG] ${entry}`);
+      const { message, trace, ...rest } = JSON.parse(entry);
+      console.groupCollapsed(`🟣 [DEBUG] ${message}`);
+      console.log(rest);
+      if (trace) console.log(trace.replaceAll(`${location.origin}/`, ""));
+      console.groupEnd();
     });
   }
 

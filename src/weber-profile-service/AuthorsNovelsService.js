@@ -98,7 +98,7 @@ export class AuthorsNovelsService extends ProjectService {
     const rest = Object.keys(AuthorsNovelsRoutes);
     const schemas = await this.#repo.getAuthorsNovelsTableSchema(button.name);
     const tables = super.putTableTogether(schemas.data);
-    super.putProjectInSlide(button, slide, rest, tables);
+    super.putProjectInSlide(key, slide, rest, tables);
   }
   async putNewAuthorNameById(project, method, endpoint, parameter) {
     endpoint = endpoint.replace("{authorId}/{authorName}", parameter);

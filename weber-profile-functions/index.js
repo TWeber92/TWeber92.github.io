@@ -5,9 +5,10 @@ import { handler as updateCarouselView } from "./updateCarouselView.js";
 import { handler as updateProjectView } from "./updateProjectView.js";
 import { handler as postProjectForm } from "./postProjectForm.js";
 import { handler as updateSiteWiseView } from "./updateSiteWiseView.js";
+import { handler as deleteOverlay } from "./deleteOverlay.js";
 import { Logger } from "../src/weber-profile-utility/Logger.js";
 export const event = async (e) => {
-  document.body.style.cursor = "wait !important";
+  document.body.style.setProperty("cursor", "wait", "important");
   const type = e.type;
   const [tag] = e.composedPath();
   const tagName = tag.tagName.toLowerCase() || "document";
@@ -16,6 +17,7 @@ export const event = async (e) => {
 
   const router = {
     "load:/ui/post": async () => await postUi(e),
+    "click:/button/close": async () => await deleteOverlay(e),
     "click:/button/hamburger": async () => await updateMenuView(e),
     "click:/button/project": async () => await postProjectView(e),
     "click:/button/next": async () => await updateCarouselView(e),
@@ -30,19 +32,25 @@ export const event = async (e) => {
     "change:/input/line": async () => await updateSiteWiseView(e),
     "change:/input/machine": async () => await updateSiteWiseView(e),
     "click:/select/actions": async () => await updateSiteWiseView(e),
+    "click:/rect/node": async () => await updateSiteWiseView(e),
+    "click:/button/back": async () => await updateSiteWiseView(e),
+    "submit:/form/controls": async () => await updateSiteWiseView(e),
+    "click:/button/tileDrill": async () => await updateSiteWiseView(e),
   };
 
   try {
     if (type !== "mouseout") console.log(route);
-    if (router[route])
-      await router[route]();
+    if (router[route]) await router[route]();
   } catch (err) {
-    // const err = error.toJSON()
     Logger.emit("debug", {
-      message: `Unhandled route failure: ${err.message || err}`,
-      meta: { route, error: err },
+      message: `Unhandled route failure: ${err?.message || err}`,
+      meta: {
+        route,
+        name: err.name,
+        trace: err.stack
+      },
     });
-
-    // console.trace(err);
+  } finally {
+    document.body.style.removeProperty("cursor");
   }
 };

@@ -9,9 +9,14 @@ export class CarouselService {
 
   #repo;
   #count;
-  #index
+  #index;
 
-  getCarouselSlides() {
+  getCarouselSlides(name) {
+    //Dynamically enhanced, wherever the button is selected, it appropriates carousel
+    const { buttons } = CarouselView.from({});
+    const btns = this.#repo.getCarouselPartsWithHtml(buttons);
+    this.#index = [...btns].findIndex((btn) => btn.name === name);
+    this.#putSlidesInPosition(btns);
     const slides = this.#repo.getSlidesFromCarousel();
     const entity = Carousel.from(slides);
     return CarouselDTO.from(entity.to());
@@ -37,24 +42,27 @@ export class CarouselService {
       next: nodes.next,
     }).to();
     this.#repo.putCarouselNavTogether(entity);
-    this.putSlidesInPosition();
+    this.#putSlidesInPosition(btns);
+    return this.#index;
   }
   postPreviousProjectSlide() {
     const calc = (l, i) => (i - 1 + l) % l;
     this.#index = calc(this.#count, this.#index);
-    this.putSlidesInPosition();
+    this.#putSlidesInPosition();
+    return this.#index;
   }
   postNextProjectSlide() {
     const calc = (l, i) => (i + 1) % l;
     this.#index = calc(this.#count, this.#index);
-    this.putSlidesInPosition();
+    this.#putSlidesInPosition();
+    return this.#index;
   }
-  async putSlidesInPosition() {
-    const { buttons } = CarouselView.from({});
-    const btns = this.#repo.getCarouselPartsWithHtml(buttons);
+  #putSlidesInPosition(buttons) {
+    const htmlCltn = CarouselView.from({});
+    buttons = buttons ?? this.#repo.getCarouselPartsWithHtml(htmlCltn.buttons);
     const getButtons = (i) =>
       [i - 1 + this.#count, i, i + 1]
-        .map((cal) => btns[cal % this.#count])
+        .map((cal) => buttons[cal % this.#count])
         .flat();
     const toView = getButtons(this.#index);
     const [prev, active, next] = this.#repo.getSlidesFromCarousel();
@@ -63,7 +71,7 @@ export class CarouselService {
       const btn = toView[i];
       const slide = entity.slides[key];
       btn.dataset.pos = slide.id;
-      const container = this.#repo.getSlideContainer(slide);      
+      const container = this.#repo.getSlideContainer(slide);
       this.#repo.putSlideTogether({ cs: container, btn });
     });
   }

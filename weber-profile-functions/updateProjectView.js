@@ -7,7 +7,7 @@ import { SpringSecurityRoutes } from "../src/weber-profile-enum/SpringSecurityRo
 import { handler as updateSiteWiseView } from "./updateSiteWiseView.js";
 export const handler = async (e) => {
   let responseBody;
-  const { projectController, sitewiseController } = Application.controllers;
+  const { projectController } = Application.controllers;
   const form = e.target.form;
   const { rest, endpoint, assetsIds } = form;
   const project = form?.name;
@@ -19,7 +19,6 @@ export const handler = async (e) => {
     "authors-novels": AuthorsNovelsRoutes[method],
     "cab-booking": CabBookingRoutes[method],
     "maven-library": MavenLibraryRoutes[method],
-    // "iot-sitewise": IoTSiteWiseOptions[method],
     "coin-api": CoinApiRoutes[method],
   };
   const routes = project ? endpoints[project] : undefined;
@@ -35,12 +34,16 @@ export const handler = async (e) => {
   const res = { obj: (data) => (responseBody = data) };
 
   const selectRouter = {
-    rest: async () => await projectController.putEndpointsInSelection(req, res), //args - method, routes, project
     body: async () =>
-      await projectController.putClientBodyOnOffDisplay(req, res), //args - project
-    endpoint: async () =>
-      await projectController.putInputControlsInClient(req, res), //args - project, endpoint
+      await projectController.putClientBodyOnOffDisplay(req, res),
+    rest: async () => {
+      if (method) await projectController.putEndpointsInSelection(req, res);
+    },
+    endpoint: async () => {
+      if (endpoint.value)
+        await projectController.putInputControlsInClient(req, res);
+    },
   };
 
-  if (method) await selectRouter[id](); //order of operations, set method first
+  await selectRouter[id]();
 };

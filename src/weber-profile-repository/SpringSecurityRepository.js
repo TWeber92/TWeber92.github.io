@@ -1,4 +1,9 @@
 import { DocumentClient } from "../weber-profile-client/DocumentClient.js";
+import {
+  CloudFlareException,
+  RenderAPIException,
+  WeberProfileError,
+} from "../weber-profile-exception/WeberProfileError.js";
 
 export class SpringSecurityRepository extends DocumentClient {
   constructor(view, render, profile) {
@@ -16,19 +21,39 @@ export class SpringSecurityRepository extends DocumentClient {
     return this.#entity;
   }
   async getSecurityTableSchema(project) {
-    return await this.#profile.GET(`/api/v1/project?projectName=${project}`);
+    const ex = new CloudFlareException({ operation: "getSecurityTableSchema" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#profile.GET(
+      `/api/v1/project?projectName=${project}`,
+    );
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async getInfyBankCustomers(endpoint, method, auth) {
-    return await this.#render.GET(endpoint, method, { Authorization: auth });
+    const ex = new RenderAPIException({ operation: "getInfyBankCustomers" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.GET(endpoint, method, {
+      Authorization: auth,
+    });
+    WeberProfileError.hideNode();
+    return result;
   }
 
   async getBankCustomerById(endpoint, method, auth) {
-    return await this.#render.GET(endpoint, method, {
+    const ex = new RenderAPIException({ operation: "getBankCustomerById" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.GET(endpoint, method, {
       Authorization: auth,
     });
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async postCustomerToBank(endpoint, method, auth, payload) {
-    return await this.#render.POST(
+    const ex = new RenderAPIException({ operation: "postCustomerToBank" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.POST(
       endpoint,
       method,
       {
@@ -36,9 +61,16 @@ export class SpringSecurityRepository extends DocumentClient {
       },
       payload,
     );
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async putNewEmailInCustomerById(endpoint, method, auth, payload) {
-    return await this.#render.PUT(
+    const ex = new RenderAPIException({
+      operation: "putNewEmailInCustomerById",
+    });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.PUT(
       endpoint,
       method,
       {
@@ -46,12 +78,18 @@ export class SpringSecurityRepository extends DocumentClient {
       },
       payload,
     );
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async deleteBankCustomer(endpoint, method, auth) {
-    console.log(endpoint, method, auth);
-    return await this.#render.DELETE(endpoint, method, {
+    const ex = new RenderAPIException({ operation: "deleteBankCustomer" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.DELETE(endpoint, method, {
       Authorization: auth,
     });
+    WeberProfileError.hideNode();
+    return result;
   }
 
   putAuthGroupInClientDisplay(key) {

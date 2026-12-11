@@ -1,5 +1,8 @@
+import { handler as postProject } from "../../weber-profile-functions/postProjectView.js";
+
 export class ProjectView {
   #project;
+  #overlay;
   #terminal;
   #table;
   #th;
@@ -8,11 +11,26 @@ export class ProjectView {
   #client;
   #option;
   #dashboard;
-  #card;
   #entity;
   constructor(data) {
     this.#entity = {};
     this.#html = data;
+  }
+
+  get routes() {
+    const routes = new Map();
+    const paths = [
+      // "coin-api",
+      "cab-booking",
+      "maven-library",
+      "authors-novels",
+      "spring-security",
+      "iot-sitewise",
+    ];
+    for (const slug of paths) {
+      routes.set(`/project/${slug}/active`, [postProject]);
+    }
+    return routes;
   }
 
   get entity() {
@@ -22,6 +40,12 @@ export class ProjectView {
   set #html(data) {
     this.#project = `
                 <div id="projectSlide" hidden></div>`;
+    this.#dashboard = `
+                <div id="dashboard"></div>`;
+    this.#overlay = `
+                <div id="overlay" data-for="iot-sitewise">
+                  <button id="close">X</button>
+                </div>`;
     this.#terminal = `
                 <details id="terminal">
                   <summary>View Raw API Response</summary>
@@ -53,11 +77,15 @@ export class ProjectView {
                       </label>
                     </div>
                     <div id="controls">
-                      <select id="rest" name="rest">
-                        <option value="" disabled selected hidden>METHOD</option>
+                      <select id="rest" required name="rest">
+                        <option value="" 
+                        disabled 
+                        selected hidden>METHOD</option>
                       </select>
-                      <select id="endpoint" name="endpoint">
-                        <option value="" disabled selected hidden>Endpoint</option>
+                      <select id="endpoint" required name="endpoint">
+                        <option value="" 
+                        disabled 
+                        selected hidden>Endpoint</option>
                       </select>
                       <input name="parameter" type="text" placeholder="{id}" hidden />
                       <button id="body" type="button">Body</button>
@@ -70,8 +98,7 @@ export class ProjectView {
                 </form>`;
     this.#option = `
                 <option id="option"></option>`;
-    this.#dashboard = `<div id="dashboard"></div>`;
-    this.#card = `<div id="card"></div>`;
+    
   }
 
   #to() {
@@ -85,7 +112,7 @@ export class ProjectView {
       client: this.#client,
       option: this.#option,
       dashboard: this.#dashboard,
-      card: this.#card,
+      overlay: this.#overlay,
     };
   }
   static from(data) {

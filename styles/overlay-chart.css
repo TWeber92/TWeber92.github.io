@@ -1,0 +1,473 @@
+/* ==========================================================================
+   OVERLAY: CHART VIEW  (#overlay that contains #controls)
+   History and aggregate explorer: filter bar, chart, KPI strip, details.
+   Scoped with :has(> #controls) so it loads alongside the other overlay
+   files with no conflicts and no JS class toggling.
+   ========================================================================== */
+
+#dashboard #overlay:has(> #controls) {
+  --visual-min: 280px; /* the chart's floor: track and contents all read this */
+
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* DOM order: #close, #controls, #visual, #summary, #details */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(var(--visual-min), 1fr) auto auto;
+  gap: 0.875rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgb(var(--phosphor-rgb) / 0.08),
+      transparent 45%
+    ),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color: var(--phosphor-mist);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow: auto;
+  z-index: 100;
+  box-sizing: border-box;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+
+  /* ::CLOSE BUTTON:: */
+  & > #close {
+    justify-self: end;
+    align-self: start;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--phosphor-edge);
+    border-radius: 0.25rem;
+    background: var(--surface-btn);
+    color: var(--phosphor-soft);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--phosphor);
+      color: #000;
+      border-color: var(--phosphor);
+      box-shadow: 0 0 12px rgb(var(--phosphor-rgb) / 0.35);
+      outline: none;
+    }
+  }
+
+  /* ::CONTROLS BAR:: */
+  & > #controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) auto;
+    gap: 0.75rem 1rem;
+    align-items: end;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--phosphor-deep);
+    border-radius: 0.375rem;
+    background: var(--surface-1);
+    box-shadow: inset 0 1px 0 rgb(var(--phosphor-rgb) / 0.08);
+
+    & label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 0;
+    }
+
+    /* ::HISTORY OPTIONS (Max Results / Qualities / Order) side by side:: */
+    & #history,
+    & #aggregate {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.75rem 1rem;
+      align-items: end;
+      min-width: 0;
+    }
+
+    & label > span:first-child {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--phosphor-bright);
+    }
+
+    & input,
+    & select {
+      width: 100%;
+      min-width: 0;
+      height: 2.25rem;
+      padding: 0.375rem 0.625rem;
+      border: 1px solid var(--phosphor-edge);
+      border-radius: 0.25rem;
+      background: var(--surface-0);
+      color: var(--text-hi);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      transition:
+        border-color 140ms ease,
+        box-shadow 140ms ease;
+
+      &:focus,
+      &:focus-visible {
+        outline: none;
+        border-color: var(--phosphor);
+        box-shadow: 0 0 0 2px rgb(var(--phosphor-rgb) / 0.22);
+      }
+    }
+
+    & input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.72) sepia(0.6) hue-rotate(85deg) saturate(3);
+      cursor: pointer;
+    }
+
+    & .error {
+      font-size: 0.72rem;
+      color: var(--error);
+      line-height: 1.25;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    & button[name="apply"] {
+      height: 2.25rem;
+      padding: 0 1.15rem;
+      border: 1px solid var(--phosphor);
+      border-radius: 0.25rem;
+      background: var(--phosphor);
+      color: #000;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition:
+        transform 100ms ease,
+        box-shadow 140ms ease,
+        filter 140ms ease;
+
+      &:hover,
+      &:focus-visible {
+        filter: brightness(1.08);
+        box-shadow: 0 0 14px rgb(var(--phosphor-rgb) / 0.4);
+        outline: none;
+      }
+
+      &:active {
+        transform: translateY(1px);
+      }
+    }
+  }
+
+  /* ::VISUAL CANVAS:: */
+  & #visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: var(--visual-min);
+    padding: 0.875rem;
+    border: 1px solid var(--phosphor-deep);
+    border-radius: 0.375rem;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgb(var(--phosphor-rgb) / 0.025) 0px,
+        rgb(var(--phosphor-rgb) / 0.025) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      var(--surface-0);
+    overflow: hidden;
+
+    & > #unit {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.75rem;
+      z-index: 2;
+      padding: 0.15rem 0.45rem;
+      border: 1px solid rgb(var(--phosphor-rgb) / 0.3);
+      border-radius: 0.25rem;
+      background: rgba(6, 13, 9, 0.85);
+      color: var(--phosphor-bright);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+
+    /* ::CHART & SERIES:: */
+    & #plotFrame {
+      width: 100%;
+      height: 100%;
+      min-height: calc(var(--visual-min) - 2.5rem);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-rows: 1fr auto;
+      gap: 0.45rem 0.65rem;
+      align-items: stretch;
+    }
+
+    & #yAxis {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0.1rem 0;
+      color: var(--phosphor-soft);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      opacity: 0.85;
+      user-select: none;
+    }
+
+    & #plotArea {
+      position: relative;
+      min-width: 0;
+      min-height: calc(var(--visual-min) - 5rem);
+      border-left: 1px solid rgb(var(--phosphor-rgb) / 0.35);
+      border-bottom: 1px solid rgb(var(--phosphor-rgb) / 0.35);
+      background: rgba(2, 6, 4, 0.45);
+    }
+
+    & #xAxis {
+      grid-column: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--phosphor-soft);
+      font-size: 0.68rem;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+      user-select: none;
+
+      & > span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
+  & #chart {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  & #grid line {
+    stroke: rgb(var(--phosphor-rgb) / 0.14);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  & #series polyline {
+    fill: none;
+    stroke: var(--phosphor);
+    stroke-width: 2.25;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgb(var(--phosphor-rgb) / 0.45));
+  }
+
+  & #labels text {
+    fill: var(--phosphor-bright);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* ::SUMMARY KPI STRIP:: */
+  & #summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  & #metric {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.35rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--phosphor-deep);
+    border-left: 3px solid var(--phosphor);
+    border-radius: 0.375rem;
+    background: var(--surface-1);
+    min-width: 0;
+
+    & #label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--phosphor-soft);
+      opacity: 0.85;
+    }
+
+    & #value {
+      font-size: clamp(1rem, 1.8vw, 1.35rem);
+      font-weight: 700;
+      color: var(--phosphor);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* ::DATASET DETAILS:: */
+  & #details {
+    border: 1px solid var(--phosphor-deep);
+    border-radius: 0.375rem;
+    padding: 0.65rem 0.875rem;
+    background: var(--surface-1);
+
+    & > summary {
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--phosphor-bright);
+      user-select: none;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::before {
+        content: "[+] ";
+        color: var(--phosphor);
+      }
+    }
+
+    &[open] > summary {
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgb(var(--phosphor-rgb) / 0.2);
+
+      &::before {
+        content: "[-] ";
+      }
+    }
+  }
+
+  & #attribute {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.4rem 1.25rem;
+  }
+
+  & #row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px dashed rgb(var(--phosphor-rgb) / 0.14);
+    font-size: 0.8rem;
+
+    & #label {
+      color: var(--phosphor-soft);
+      opacity: 0.8;
+      flex-shrink: 0;
+    }
+
+    & #value {
+      color: var(--text-hi);
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
+    }
+  }
+
+  /* ::MOBILE & COMPACT SCREENS:: */
+  @media (max-width: 768px) {
+    padding: 0.75rem;
+    gap: 0.75rem;
+
+    & #summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    --visual-min: 220px;
+
+    & #yAxis,
+    & #xAxis {
+      font-size: 0.62rem;
+    }
+
+    & #xAxis > #x-mid {
+      display: none;
+    }
+
+    & > #controls {
+      grid-template-columns: 1fr;
+      padding: 0.75rem;
+      gap: 0.65rem;
+
+      & #history {
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      & button[name="apply"] {
+        width: 100%;
+        height: 2.5rem;
+      }
+    }
+
+    & #visual {
+      padding: 0.6rem;
+    }
+
+    & #attribute {
+      grid-template-columns: 1fr;
+    }
+
+    & #row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+
+      & #value {
+        text-align: left;
+      }
+    }
+  }
+}

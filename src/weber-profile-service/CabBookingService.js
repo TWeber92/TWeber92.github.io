@@ -41,6 +41,6 @@ export class CabBookingService extends ProjectService {
     const rest = Object.keys(CabBookingRoutes);
     const schemas = await this.#repo.getCabBookingTableSchema(button.name);
     const tables = super.putTableTogether(schemas.data);
-    super.putProjectInSlide(button, slide, rest, tables);
+    super.putProjectInSlide(key, slide, rest, tables);
   }
 }

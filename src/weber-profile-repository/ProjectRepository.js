@@ -24,17 +24,18 @@ export class ProjectRepository extends DocumentClient {
     return super.GET(text, (t) => HtmlStore.from(t).nodes);
   }
   getOption(context) {
-    return super.GET(context, ({ opt, val }) => {
+    return super.GET(context, ({ opt, val, id }) => {
+      const normalize = (s) =>
+        s.toLowerCase().replace(/[\s_]+(\w)/g, (_, c) => c.toUpperCase());
       const option = opt.cloneNode(false);
+      option.id = normalize(val);
       option.value = val;
-      option.dataset.id = val
       option.textContent = val;
+      if (id) option.dataset.id = id;
       return option;
     });
   }
-  // getProjectClientForm(formId) {
-  //   return super.GET(formId, (id) => this.#entity[id].children[id]);
-  // }
+
   getProjectFromEntity(project) {
     return super.GET(project, (id) => this.#entity[id].children);
   }

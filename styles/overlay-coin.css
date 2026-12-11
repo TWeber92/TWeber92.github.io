@@ -1,0 +1,255 @@
+/* ==========================================================================
+   OVERLAY: COIN VIEW  (#overlay that contains #coin)
+   A flippable coin (checkbox + label, heads/tails faces) beside a data
+   panel (.coin-details). Scoped with :has(> #coin) so it loads alongside the
+   other overlay files with no conflicts and no JS class toggling.
+
+   Sizing: the overlay fills #dashboard (see staging.css) and the coin is
+   sized from its own cell with container query units, so nothing here can
+   push the overlay past the canvas.
+   ========================================================================== */
+#dashboard:has(#overlay #coin) {
+  position: relative;
+}
+#dashboard:has(#overlay:not([hidden]) #coin) {
+  overflow-y: hidden;
+}
+#dashboard #overlay:has(> #coin) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* DOM order: #close, #coin, .coin-details */
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.875rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(
+      circle at top right,
+      rgb(var(--phosphor-rgb) / 0.08),
+      transparent 45%
+    ),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color: var(--phosphor-mist);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow: auto;
+  z-index: 100;
+  box-sizing: border-box;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+
+  /* ::CLOSE BUTTON:: */
+  & > #close {
+    grid-column: 1 / -1;
+    justify-self: end;
+    align-self: start;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--phosphor-edge);
+    border-radius: 0.25rem;
+    background: var(--surface-btn);
+    color: var(--phosphor-soft);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--phosphor);
+      color: #000;
+      border-color: var(--phosphor);
+      box-shadow: 0 0 12px rgb(var(--phosphor-rgb) / 0.35);
+      outline: none;
+    }
+  }
+
+  /* ::COIN STAGE:: the cell is the size reference for the coin */
+  & > #coin {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+
+    /* The checkbox is the state, the label is the control */
+    & > input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    & > label {
+      display: block;
+      width: min(100cqw, 100cqh, 12rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      perspective: 900px;
+      cursor: pointer;
+
+      & > span {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+      }
+    }
+
+    & :is(.heads, .tails) {
+      position: absolute;
+      inset: 0;
+      display: block;
+      border-radius: 50%;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow:
+        0 0 0 2px var(--phosphor-deep),
+        0 0 28px rgb(var(--phosphor-rgb) / 0.18);
+      transition: box-shadow 0.2s ease;
+
+      & img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    & .tails {
+      transform: rotateY(180deg);
+    }
+
+    /* Flip */
+    & > input:checked + label > span {
+      transform: rotateY(180deg);
+    }
+
+    & > label:hover :is(.heads, .tails) {
+      box-shadow:
+        0 0 0 2px var(--phosphor),
+        0 0 34px rgb(var(--phosphor-rgb) / 0.35);
+    }
+
+    & > input:focus-visible + label {
+      outline: 2px solid var(--phosphor);
+      outline-offset: 6px;
+    }
+  }
+
+  /* ::DETAILS PANEL:: */
+  & .coin-details {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    max-height: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--phosphor-deep);
+    border-left: 3px solid var(--phosphor);
+    border-radius: 0.375rem;
+    background: var(--surface-1);
+    white-space: nowrap;
+    overflow: auto;
+
+    /* heading comes from the aside's aria-label, so it is never hardcoded */
+    &::before {
+      content: "> " attr(aria-label);
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgb(var(--phosphor-rgb) / 0.2);
+      color: var(--phosphor-bright);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: wrap;
+      text-transform: uppercase;
+    }
+
+    & .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.4rem 0;
+      border-bottom: 1px dashed rgb(var(--phosphor-rgb) / 0.14);
+      font-size: 0.85rem;
+
+      &:last-of-type {
+        border-bottom: 0;
+      }
+    }
+
+    & .detail-label {
+      flex-shrink: 0;
+      color: var(--phosphor-soft);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+
+    & .detail-value {
+      color: var(--text-hi);
+      font-style: normal;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+  }
+
+  /* ::COMPACT SCREENS:: one column: coin on top, details beneath */
+  @media (max-width: 700px) {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.75rem;
+
+    & > #close {
+      align-self: flex-end;
+      flex: none;
+    }
+
+    & > #coin {
+      container-type: inline-size;
+      flex: none;
+
+      & > label {
+        width: min(55cqw, 12rem);
+        height: min(55cqw, 12rem);
+      }
+    }
+
+    & > .coin-details {
+      flex: none;
+      width: 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dashboard #overlay > #coin > label > span {
+    transition: none;
+  }
+}

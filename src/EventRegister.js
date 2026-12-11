@@ -4,13 +4,16 @@ export class EventRegister {
   constructor() {
     this.#registerListeners();
   }
+
+  static viewInstance;
+
   #registerListeners() {
     this.#registerClickListener();
     this.#registerInputListener();
     this.#registerSubmitListener();
     this.#registerChangeListener();
-    // this.#registerPointerListeners();
     this.#registerLoadedListener();
+    // this.#registerPointerListeners();
   }
 
   #registerClickListener() {
@@ -47,10 +50,40 @@ export class EventRegister {
     });
   }
   async #registerLoadedListener() {
-    window.addEventListener(
-      "load",
-      async (e) => await event(this.#patchEvent(e, "UI", "post")),
-    );
+    window.addEventListener("load", async (e) => {
+      await event(this.#patchEvent(e, "UI", "post"));
+      this.#registerWindowStateListener();
+    });
+  }
+  async #registerWindowStateListener() {
+    this.#handleIncomingUrl(EventRegister.viewInstance.views);
+    window.addEventListener("popstate", async (e) => {
+      if (!e.state) return;
+      await event({
+        type: e.state.type,
+        target: { ...e.state },
+        composedPath: () => [{ ...e.state }],
+      });
+    });
+  }
+  #handleIncomingUrl(views) {
+    const routeRegistry = Object.values(views)
+      .map((view) => view.routes)
+      .filter(Boolean);
+    const pathName = window.location.pathname;
+    console.log(pathName);
+    const search = window.location.search;
+    const params = new URLSearchParams(search);
+    params.sort();
+    const query = params.toString();
+    const handlers = routeRegistry
+      .find((routeMap) => routeMap.has(pathName))
+      ?.get(pathName);
+    const payload = {
+      pathName,
+      params: query ? params : null,
+    };
+    if (handlers) for (const handler of handlers) handler(payload);
   }
   #patchEvent(e, tagName, id) {
     e.composedPath = () => [{ tagName, id }];

@@ -1,0 +1,164 @@
+/* ==========================================================================
+   PROJECT FORM  (#project-form)
+   One form, many shapes. Inputs, dropdowns, the auth row and the body
+   textarea come and go through [hidden]; rules here describe every variant
+   and the form name ([name="iot-sitewise"] etc.) is the hook for per-project
+   tweaks. Scoped to #project-form so the chart overlay's own #controls form
+   is not affected.
+   ========================================================================== */
+
+#project-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+
+  /* ::SHARED FIELDS:: */
+  & :is(select, input[type="text"], input[type="password"]) {
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.4rem 0.6rem;
+    background: var(--bg-header);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius-sm);
+    outline: none;
+    box-sizing: border-box;
+    font-family: monospace;
+    font-size: 0.85rem;
+
+    &:focus {
+      border-color: var(--phosphor);
+    }
+  }
+
+  /* ::AUTH ROW:: */
+  & #auth {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    width: 100%;
+    margin-bottom: 0.25rem;
+
+    &[hidden] {
+      display: none;
+    }
+
+    & label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1 1 200px;
+      max-width: 300px;
+      color: var(--text-dim);
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+
+    & input {
+      max-width: 150px;
+    }
+  }
+
+  /* ::CONTROLS ROW:: method, endpoint, parameter, buttons */
+  & #controls {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    overflow-x: auto;
+
+    & :is(select, input, button) {
+      height: 36px;
+    }
+
+    & select[name="rest"],
+    & input[name="parameter"],
+    & button {
+      flex: 0 1 auto;
+      min-width: 35px;
+    }
+
+    & select[name="rest"] {
+      padding: 0.4rem 0.2rem;
+    }
+
+    & input[name="parameter"] {
+      max-width: 75px;
+    }
+
+    & select[name="endpoint"] {
+      flex: 2 1 auto;
+      min-width: 50px;
+    }
+  }
+
+  /* ::BODY TEXTAREA:: */
+  & #textarea {
+    width: 100%;
+  }
+
+  & textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 0.5rem;
+    background: var(--bg-canvas);
+    color: var(--phosphor);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius-sm);
+    box-sizing: border-box;
+    font-family: monospace;
+    resize: vertical;
+  }
+
+  /* ::BUTTONS:: */
+  & button {
+    padding: 0.4rem 0.8rem;
+    background: var(--border);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius-sm);
+    font-family: monospace;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      background: var(--border-hi);
+      color: #fff;
+    }
+
+    &[type="submit"] {
+      width: fit-content;
+      background: var(--phosphor);
+      color: #000;
+      border-color: var(--phosphor);
+
+      &:hover {
+        background: var(--phosphor-press);
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  /* ::NARROW SCREENS:: let the controls wrap instead of scrolling sideways */
+  @media (max-width: 700px) {
+    & #controls {
+      flex-wrap: wrap;
+      overflow-x: visible;
+
+      & select:not([hidden]) {
+        flex: 1 1 8rem;
+      }
+    }
+  }
+}

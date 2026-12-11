@@ -1,3 +1,4 @@
+import { handler as updateCarousel } from "../../weber-profile-functions/updateCarouselView.js";
 import { DocumentStore } from "../DocumentStore.js";
 
 export class CarouselView {
@@ -10,6 +11,14 @@ export class CarouselView {
 
   constructor(data) {
     this.#html = data;
+  }
+
+  get routes() {
+    const routes = new Map();
+    Array.from({ length: 7 }, (_, i) =>
+      routes.set(`/slide/${i}`, [updateCarousel]),
+    );
+    return routes;
   }
 
   get entity() {
@@ -27,7 +36,8 @@ export class CarouselView {
       }).node,
     );
   }
-  #getCarouselNavElement() {//home of track and controls
+  #getCarouselNavElement() {
+    //home of track and controls
     return document.body.appendChild(
       DocumentStore.createNavElement({
         id: "carousel-nav",

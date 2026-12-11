@@ -1,194 +1,224 @@
-/* 1. The main container: takes up most of the screen */
+/* ==========================================================================
+   CAROUSEL  (#project-layout)
+   The project picker: three fanned slides plus arrows and dots. Everything
+   is scoped under #project-layout and the nav controls are matched by class
+   (.carousel-controls), so the project form's own #controls no longer
+   inherits the round arrow-button styling.
+   ========================================================================== */
+
 #project-layout {
+  position: relative;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 80vw;
+  min-height: 80vh;
   margin: 0 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 80vh; /* Leaves room for the header */
-  width: 80vw;
-  position: relative;
-}
-#carousel-nav {
-  width: 80vw;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
 
-/* 2. The track: a 3D space so we can fan the slides */
-.carousel-track {
-  position: relative;
-  margin-top: 20px;
-  width: 100vw;
-  max-width: 800px;
-  height: 500px; /* Hardcoded height is necessary here */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 1000px; /* Gives the fan effect a little depth */
-}
+  & #carousel-nav {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 
-/* 3. The slides: stacked on top of each other */
-.carousel-slide {
-  position: absolute;
-  width: 60vw;
-  height: 100%;
-  transition:
-    transform 0.4s ease,
-    opacity 0.4s ease,
-    z-index 0s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+  /* ::TRACK:: a 3D space so the slides can fan */
+  & .carousel-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 800px;
+    height: clamp(280px, 62vh, 500px);
+    margin-top: 20px;
+    perspective: 1000px;
 
-#track #active[data-project] {
-  transform: translateX(0) scale(1);
-  z-index: 3;
-  opacity: 1;
-}
+    /* an open project slide is taller than a card: grow the track to match so
+       the arrows and dots sit below the slide instead of behind it */
+    &:has(#projectSlide:not([hidden])) {
+      height: var(--slide-height);
+    }
+  }
 
-#track #prev[data-project] {
-  transform: translateX(-45%) scale(0.66);
-  z-index: 2;
-  opacity: 0.7;
-}
+  /* ::SLIDES:: stacked on top of each other */
+  & .carousel-slide {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(60vw, 100%);
+    height: 100%;
+    transition:
+      transform 0.4s ease,
+      opacity 0.4s ease,
+      z-index 0s;
+  }
 
-#track #next[data-project] {
-  transform: translateX(45%) scale(0.66);
-  z-index: 2;
-  opacity: 0.7;
-}
+  & #track {
+    & #active[data-project] {
+      transform: translateX(0) scale(1);
+      z-index: 3;
+      opacity: 1;
+    }
 
-/* 7. The card inside the slide (the button wrapper) */
-.slide-card {
-  width: 100%;
-  height: 100%;
-  background: #1e1e1e; /* Dark theme */
-  border: 2px solid #333;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  transition: box-shadow 0.3s ease;
-}
-.slide-card[hidden]{
-    display: none;
-}
+    & #prev[data-project] {
+      transform: translateX(-45%) scale(0.66);
+      z-index: 2;
+      opacity: 0.7;
+    }
 
-/* 8. Hover effect on the cards */
-.slide-card:hover {
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
-}
+    & #next[data-project] {
+      transform: translateX(45%) scale(0.66);
+      z-index: 2;
+      opacity: 0.7;
+    }
+  }
 
-/* 9. The button inside the card */
-.slide-card button {
-  background: transparent;
-  color: #d4d4d4;
-  border: 1px solid #444;
-  border-radius: 6px;
-  font-size: 1.25rem;
-  font-family: "Courier New", monospace;
-  cursor: pointer;
-  padding: 1rem 2.5rem;
-  position: relative;
-  transition: all 0.2s ease;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
+  /* ::CARD:: the wrapper around each project's button or link */
+  & .slide-card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-panel);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+    transition: box-shadow 0.3s ease;
 
-/* The "brackets" that appear on hover */
-.slide-card button::before {
-  content: "[ ";
-  opacity: 0;
-  margin-right: 0.5rem;
-  color: #22c55e; /* Phosphor green */
-  transition: opacity 0.2s ease;
-}
+    &[hidden] {
+      display: none;
+    }
 
-.slide-card button::after {
-  content: " ]";
-  opacity: 0;
-  margin-left: 0.5rem;
-  color: #22c55e;
-  transition: opacity 0.2s ease;
-}
+    &:hover {
+      box-shadow: 0 15px 40px rgb(0 0 0 / 0.8);
+    }
 
-/* Hover State: Glow + Brackets */
-.slide-card button:hover {
-  color: #22c55e;
-  border-color: #22c55e;
-  box-shadow:
-    0 0 15px rgba(34, 197, 94, 0.3),
-    inset 0 0 10px rgba(34, 197, 94, 0.1);
-  text-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-}
-.slide-card:has(button:hover) {
-  border: 1px solid #22c55e;
-  box-shadow:
-    0 0 15px rgba(34, 197, 94, 0.3),
-    inset 0 0 10px rgba(34, 197, 94, 0.1);
-}
+    &:has(:is(button, a):hover, :is(button, a):focus-visible) {
+      border: 1px solid var(--phosphor);
+      box-shadow:
+        0 0 15px rgb(var(--phosphor-rgb) / 0.3),
+        inset 0 0 10px rgb(var(--phosphor-rgb) / 0.1);
+    }
+  }
 
-.slide-card button:hover::before,
-.slide-card button:hover::after {
-  opacity: 1;
-}
+  /* ::CARD ACTION:: buttons and links share one look, with [ ] on hover */
+  & .slide-card :is(button, a) {
+    position: relative;
+    display: inline-block;
+    padding: 1rem 2.5rem;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 6px;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: normal;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s ease;
 
-/* 10. The controls (arrows + dots) */
-.carousel-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center; /* Center the arrows and dots */
-  gap: 2rem;
-  margin-top: 2rem; /* Space between track and controls */
-  /* z-index: 10; */
-}
+    &::before {
+      content: "[ ";
+      margin-right: 0.5rem;
+      color: var(--phosphor);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
 
-/* 11. The arrows */
-#controls > button {
-  background: #1e1e1e;
-  border: 2px solid #333;
-  color: #d4d4d4;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  font-size: 1.2rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s;
-}
-.dot:hover,
-#controls > button:hover {
-  background: #1e1e1e;
-  color: #22c55e;
-  border: 1px solid #22c55e;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
-  transition: box-shadow 0.3s ease;
-}
+    &::after {
+      content: " ]";
+      margin-left: 0.5rem;
+      color: var(--phosphor);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
 
-/* 12. The dots */
-.carousel-dots {
-  display: flex;
-  gap: 0.75rem;
-}
+    &:hover,
+    &:focus-visible {
+      color: var(--phosphor);
+      border-color: var(--phosphor);
+      outline: none;
+      box-shadow:
+        0 0 15px rgb(var(--phosphor-rgb) / 0.3),
+        inset 0 0 10px rgb(var(--phosphor-rgb) / 0.1);
+      text-shadow: 0 0 8px rgb(var(--phosphor-rgb) / 0.6);
 
-.dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #1e1e1e;
-  cursor: pointer;
-  transition: background 0.2s;
-  border: 1px solid #d4d4d4;
-}
+      &::before,
+      &::after {
+        opacity: 1;
+      }
+    }
+  }
 
-.dot[data-option="active"] {
-  transform: scale(1.1);
-  background: #1e1e1e; /* Highlight the current slide */
-  border: 2px solid #22c55e;
+  /* ::CONTROLS:: arrows and dots */
+  & .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 2rem;
+
+    & > button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+  }
+
+  & .carousel-controls > button:hover,
+  & .dot:hover {
+    background: var(--bg-panel);
+    color: var(--phosphor);
+    border: 1px solid var(--phosphor);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.9);
+    transition: box-shadow 0.3s ease;
+  }
+
+  & .carousel-dots {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  & .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg-panel);
+    border: 1px solid var(--text);
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &[data-option="active"] {
+      transform: scale(1.1);
+      border: 2px solid var(--phosphor);
+    }
+  }
+
+  /* ::COMPACT SCREENS:: */
+  @media (max-width: 700px) {
+    & .slide-card :is(button, a) {
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+    }
+
+    & .carousel-controls {
+      gap: 1rem;
+    }
+  }
 }

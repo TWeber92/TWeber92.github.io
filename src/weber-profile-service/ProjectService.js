@@ -10,7 +10,7 @@ export class ProjectService {
   #repo;
 
   async putProject(project) {
-    this.#repo.putProject(project);
+    await this.#repo.putProject(project);
   }
 
   getProjectPartsWithHtml(html) {
@@ -31,21 +31,26 @@ export class ProjectService {
   getRowByCellValue(table, columnName, val) {
     this.#repo.getRowByCellValue({ table, cn: columnName, val });
   }
-
-  getOption(val) {
-    const { option } = ProjectView.from({});
-    const nodes = this.#repo.getProjectPartsWithHtml(option);
-    return this.#repo.getOption({ opt: nodes.option, val });
+  putRowIntoTable(table, row) {
+    this.#repo.putRowIntoTable({ table, row });
   }
 
-  getEntityProfile(rest, key) {
+  getOption(val, id) {
+    //last argument is overload
+    const { option } = ProjectView.from({});
+    const nodes = this.#repo.getProjectPartsWithHtml(option);
+    return this.#repo.getOption({ opt: nodes.option, val, id });
+  }
+
+  getEntityProfile(rest, key, ids = []) {
+    //last argument is overload
     const { project, terminal, client } = ProjectView.from({
       key,
     });
     const nodes = this.#repo.getProjectPartsWithHtml(
       project + terminal + client,
     );
-    const options = rest.map((k) => this.getOption(k));
+    const options = rest.map((o, i) => this.getOption(o, ids[i] ?? null)); //Overloading
     return {
       options,
       nodes,
@@ -54,10 +59,10 @@ export class ProjectService {
   putNewValuesInRow(row, keys, result) {
     this.#repo.putNewValuesInRow({ row, keys, result });
   }
-  putProjectInSlide(button, slide, rest, canvas) {
-    const key = button.name;
+  putProjectInSlide(key, slide, rest, canvas, ids) {
+    //last argument is an overload
     this.#repo.deleteCardFromProjectDisplay(slide);
-    const { options, nodes } = this.getEntityProfile(rest, key);
+    const { options, nodes } = this.getEntityProfile(rest, key, ids);
     const entity = Project.from({
       options,
       slide,
@@ -86,14 +91,16 @@ export class ProjectService {
     return db;
   }
 
-  putInputControlsInClient(project, endpoint) {
-    const hidden = this.#repo.getProjectClient(project).hidden;
+  putInputControlsInClient(projectKey, endpoint) {
+    console.log(projectKey, endpoint);
+    const project = this.#repo.getProjectFromEntity(projectKey);
+    const hidden = project[projectKey].parameter.hidden;
     if (hidden && /\{.*?\}/.test(endpoint)) {
-      const queryParam = this.#repo.putParmeterInputOnDisplay(project);
+      const queryParam = this.#repo.putParmeterInputOnDisplay(projectKey);
       const placeholder = endpoint.slice(endpoint.indexOf("{"));
       queryParam.placeholder = placeholder.replace(/[{}]/g, "");
     }
-    if (!hidden) this.#repo.deleteParameterInputFromDisplay(project);
+    if (!hidden) this.#repo.deleteParameterInputFromDisplay(projectKey);
   }
   putClientBodyOnOffDisplay(id) {
     const project = this.getProjectFromEntity(id);
@@ -106,9 +113,6 @@ export class ProjectService {
       s: slide,
       p: project,
     });
-  }
-  putRowIntoTable(table, row) {
-    this.#repo.putRowIntoTable({ table, row });
   }
   deleteRowFromTable(table, id) {
     const tbody = table.children.tbody;
@@ -137,9 +141,8 @@ export class ProjectService {
   }
   handleTextAreaFormat(project, text) {
     const { terminal } = this.getProjectFromEntity(project);
-    const valid = ProjectFormValidator.validateFormPayload(text, terminal);
-    if (!valid.success) return valid;
-    const parseable = text.replace(/(\w+)(?=\s*:)/g, '"$1"');
-    return parseable;
+    const result = ProjectFormValidator.validateFormPayload(text, terminal);
+    if (result instanceof TerminalException || !result.success) return result;
+    return result.parsed;
   }
 }

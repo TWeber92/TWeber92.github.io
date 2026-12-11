@@ -1,6 +1,9 @@
 import { Application } from "../src/Application.js";
+import { TerminalException } from "../src/weber-profile-exception/WeberProfileError.js";
 
 export const handler = async (e) => {
+  console.log(e);
+  
   let responseBody;
   const {
     springSecurityController,
@@ -11,16 +14,27 @@ export const handler = async (e) => {
     iotSiteWiseController,
     carouselController,
   } = Application.controllers;
-  
-  const button = e.target;
-  console.log(button.name);
+
+  const [, , projectKey, pos] = e.pathName ? e.pathName.split("/") : [];
+  const button = e.pathName ? { name: projectKey, dataset: { pos } } : e.target;
+  const targetPath = `/project/${button.name}/active`;
+  if (window.location.pathname !== targetPath)
+    history.pushState(
+      {
+        type: e.type,
+        tagName: button.tagName,
+        id: button.id,
+        name: button.name,
+        dataset: { pos: button.dataset.pos },
+      },
+      "",
+      targetPath,
+    );
 
   const req = { body: { button } };
   const res = { obj: (data) => (responseBody = data) };
   await carouselController.getCarouselSlides(req, res); //args - none
   req.body.carousel = responseBody.to(); //CarouselDTO obj
-  console.log(button.name);
-  
 
   const router = {
     "spring-security": async () =>
@@ -38,4 +52,5 @@ export const handler = async (e) => {
   };
 
   await router[button.name]();
+  if (responseBody instanceof TerminalException) responseBody.toTerminal();
 };

@@ -5,6 +5,12 @@ export class ProjectController {
 
   #service;
 
+  getProjectFormFromEntity(req, res) {
+    const key = req.body.project;
+    const result = this.#service.getProjectFromEntity(key);
+    res.obj(result[key]);
+  }
+
   putEndpointsInSelection(req, res) {
     this.#service.putEndpointsInSelection(
       req.body.method,

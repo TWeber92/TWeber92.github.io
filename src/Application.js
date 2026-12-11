@@ -11,6 +11,7 @@ import { SpringSecurityController } from "./weber-profile-controller/SpringSecur
 import { CloudFlareBaseUrls } from "./weber-profile-enum/CloudFlareBaseUrls.js";
 import { RenderBaseUrls } from "./weber-profile-enum/RenderBaseUrls.js";
 import { AuthorsNovelsRepository } from "./weber-profile-repository/AuthorsNovelsRepository.js";
+import { BrowserRepository } from "./weber-profile-repository/BrowserRepository.js";
 import { CabBookingRepository } from "./weber-profile-repository/CabBookingRepository.js";
 import { CarouselRepository } from "./weber-profile-repository/CarouselRepository.js";
 import { CoinApiRepository } from "./weber-profile-repository/CoinApiRepository.js";
@@ -59,6 +60,8 @@ export class Application {
   }
 
   static viewInstance;
+
+  #browser = new BrowserRepository();
 
   #buildClients() {
     const baseUrls = {
@@ -142,7 +145,7 @@ export class Application {
       this.#clients.coinApi,
       this.#clients.profileApi,
     );
-    const service = new CoinApiService(repo, pRepo);
+    const service = new CoinApiService(repo, pRepo, this.#browser);
     return new CoinApiController(service);
   }
 }

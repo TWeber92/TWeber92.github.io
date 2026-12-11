@@ -1,4 +1,8 @@
 import { DocumentClient } from "../weber-profile-client/DocumentClient.js";
+import {
+  RenderAPIException,
+  WeberProfileError,
+} from "../weber-profile-exception/WeberProfileError.js";
 
 export class IoTSiteWiseRepository extends DocumentClient {
   constructor(view, render) {
@@ -13,86 +17,57 @@ export class IoTSiteWiseRepository extends DocumentClient {
   get entity() {
     return this.#entity;
   }
+  async getPropertyAggregates(payload) {
+    const ex = new RenderAPIException({ operation: "getPropertyAggregates" });
+    ex.toToast({ ...ex.to() });
+    const endpoint = "/api/property/agg";
+    const result = await this.#render.GET(endpoint, "POST", {}, payload);
+    WeberProfileError.hideNode();
+    return result;
+  }
 
   async getAssetHierarchyById(endpoint, payload) {
-    return await this.#render.GET(endpoint, "POST", {}, payload);
+    console.log(payload);
+    
+    const ex = new RenderAPIException({ operation: "getAssetHierarchyById" });
+    ex.toToast({ ...ex.to() });
+    const result = await this.#render.GET(endpoint, "POST", {}, payload);
+    WeberProfileError.hideNode();
+    return result;
   }
+
   async getAssetMetricLatestValue(payload) {
+    const ex = new RenderAPIException({
+      operation: "getAssetMetricLatestValue",
+    });
+    ex.toToast({ ...ex.to() });
     const endpoint = "/api/asset/metric/lat-val";
-    console.log(endpoint, payload);
-    return await this.#render.GET(endpoint, "POST", {}, payload);
+    const result = await this.#render.GET(endpoint, "POST", {}, payload);
+    WeberProfileError.hideNode();
+    return result;
+  }
+
+  async getAssetHierarchyTree(payload) {
+    const ex = new RenderAPIException({ operation: "getAssetHierarchyTree" });
+    ex.toToast({ ...ex.to() });
+    const endpoint = "/api/asset/hierarchy";
+    const result = await this.#render.GET(endpoint, "POST", {}, payload);
+    WeberProfileError.hideNode();
+    return result;
+  }
+
+  async getAssetPropertyHistoricalValues(payload) {
+    const ex = new RenderAPIException({
+      operation: "getAssetPropertyHistoricalValues",
+    });
+    ex.toToast({ ...ex.to() });
+    const endpoint = "/api/asset/prop/hist/val";
+    const result = await this.#render.GET(endpoint, "POST", {}, payload);
+    WeberProfileError.hideNode();
+    return result;
   }
   async getChildAssets(endpoint, method) {
     return await this.#render.GET(endpoint, method);
-  }
-  async getAssetHierarchy(endpoint, method) {
-    return await this.#render.GET(endpoint, method);
-  }
-  async getAssetPropertyHistory(endpoint, method) {
-    return await this.#render.GET(endpoint, method);
-  }
-  async getPropertyAggregates(endpoint, method) {
-    return await this.#render.GET(endpoint, method);
-  }
-
-  getAssetIdSelection(key) {
-    return super.GET(key, (k) => {
-      const project = this.#entity[k];
-      const form = project.children[k];
-      const { endpoint } = form;
-      return endpoint.cloneNode(true);
-    });
-  }
-
-  putIdSelectionAfterActions(context) {
-    super.PUT(context, ({ ids, key }) => {
-      const project = this.#entity[key];
-      const form = project.children[key];
-      const { body, button, rest, endpoint } = form;
-      body[0].hidden = true;
-      button.hidden = true;
-      rest.firstChild.textContent = "Assets";
-      rest.name = "assetNames";
-      ids.firstChild.textContent = "Asset IDs";
-      ids.name = "assetIds";
-      ids.firstChild.selected = true;
-      endpoint.after(ids);
-    });
-  }
-
-  putIdsInAssetIds(context) {
-    super.PUT(context, ({ ids, key }) => {
-      const project = this.#entity[key];
-      const form = project.children[key];
-      const { endpoint } = form;
-      endpoint.id = "actions";
-      endpoint.name = "actions";
-      const action = endpoint.firstChild.cloneNode(false);
-      action.textContent = "Actions";
-      ids.replaceChildren(...endpoint.children);
-      endpoint.replaceChildren(action);
-    });
-  }
-
-  putChildCoordsInSvg(context) {
-    return super.PUT(context, ({ child, i, y }) => {
-      const x = i === 0 ? 20 : 220;
-      child.children.rect.setAttribute("x", x);
-      child.children.rect.setAttribute("y", y);
-      return x;
-    });
-  }
-
-  putLineDataInPath(context) {
-    super.PUT(context, ({ x, y, line }) => {
-      const d = `M 200 80 L ${x + 80} ${y}`; // Simple line path
-      line.setAttribute("d", d);
-    });
-  }
-  putHierarchyInDashboard(dashboard) {
-    super.PUT(dashboard, ({ tree, pa, ca }) =>
-      tree.children.canvas.append(pa, ca),
-    );
   }
 
   putLinesInStaging(context) {
@@ -107,8 +82,8 @@ export class IoTSiteWiseRepository extends DocumentClient {
         line.textContent = n;
         return line;
       });
-      staging.replaceChildren(...equipment);
-      dashboard.append(staging);
+      staging.append(...equipment);
+      dashboard.replaceChildren(staging);
     });
   }
   putEquipmentInStaging(context) {
@@ -128,63 +103,253 @@ export class IoTSiteWiseRepository extends DocumentClient {
         return [clone];
       });
       assets.append(parent, ...machines);
+      project.children[key].depth.hidden = true;
     });
   }
   putOptionsInDropDown(context) {
     super.PUT(context, ({ dropdown, options }) => {
       const placeholder = dropdown.firstChild;
-      dropdown.replaceChildren(placeholder, ...options);
+      if (placeholder) {
+        dropdown.replaceChildren(placeholder, ...options);
+        placeholder.selected = true;
+      } else dropdown.append(...options);
     });
   }
-  putSelectedAssetInDropdown(context) {
-    super.PUT(context, ({ dropdown, val }) =>
-      [...dropdown.options].forEach((o) => {
-        if (o.value === val) o.selected = true;
-      }),
+
+  putAssetOverlayOverStaging(context) {
+    return super.PUT(context, ({ sd, cd, d, db, control, nodes }) => {
+      const { overlay, controls, visual, summary, details } = nodes;
+
+      db.children.overlay?.remove();
+      controls.lastChild.before(control);
+      overlay.append(controls, visual, summary, details);
+      db.append(overlay);
+      this.putAssetSummary({ summary, data: sd });
+      this.putAssetChart({ visual, data: cd });
+      this.putAssetDetails({ details, data: d });
+      return controls;
+    });
+  }
+  putAssetSummary({ summary, data }) {
+    const fragment = document.createDocumentFragment();
+    const metric = summary.firstChild;
+    data.metrics.forEach(([text, number]) => {
+      const clone = metric.cloneNode(true);
+      const { label, value } = clone.children;
+      label.textContent = text;
+      value.textContent = Number.isFinite(number)
+        ? `${number.toFixed(2)} ${data.unit}`
+        : `--${data.unit}`;
+      fragment.append(clone);
+    });
+    summary.replaceChildren(fragment);
+  }
+  putAssetChart({ visual, data }) {
+    const pointsData = data.points;
+    const { unit, plotFrame } = visual.children;
+    const { yAxis, plotArea, xAxis } = plotFrame.children;
+    const chart = plotArea.firstChild;
+    const { series } = chart.children;
+    unit.textContent = data.unit;
+    const polyline = series.firstChild;
+    const values = data.points.map((p) => p.value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const mid = (min + max) / 2;
+    const range = Math.max(max - min, 1);
+    const [yMaxEl, yMidEl, yMinEl] = yAxis.children;
+    const fmtVal = (n) => (Number.isFinite(n) ? n.toFixed(1) : "--");
+    yMaxEl.textContent = fmtVal(max);
+    yMidEl.textContent = fmtVal(mid);
+    yMinEl.textContent = fmtVal(min);
+    const [xStartEl, xMidEl, xEndEl] = xAxis.children;
+    const midIndex = Math.floor((pointsData.length - 1) / 2);
+    const fmtDate = (rawTime) => {
+      if (!rawTime) return "--";
+      const datePart = String(rawTime).split(" ")[0];
+      return datePart || String(rawTime);
+    };
+    xStartEl.textContent = fmtDate(pointsData[0]?.time);
+    xMidEl.textContent = fmtDate(pointsData[midIndex]?.time);
+    xEndEl.textContent = fmtDate(pointsData[pointsData.length - 1]?.time);
+    const { width, height } = chart.viewBox.baseVal;
+    const denom = Math.max(pointsData.length - 1, 1);
+    const points = pointsData
+      .map((point, index) => {
+        const x = pointsData.length === 1 ? width / 2 : (index / denom) * width;
+        const y = height - ((Number(point.value) - min) / range) * height;
+        return `${x},${y}`;
+      })
+      .join(" ");
+    polyline.setAttribute("points", points);
+  }
+  putAssetDetails({ details, data }) {
+    const attribute = details.children.attribute;
+    const row = attribute.firstChild;
+    const fragment = document.createDocumentFragment();
+    Object.entries(data).forEach(([label, value]) => {
+      const clone = row.cloneNode(true);
+      clone.children.label.textContent = label;
+      clone.children.value.textContent = value;
+      fragment.append(clone);
+    });
+    attribute.replaceChildren(fragment);
+  }
+  putHierarchyTreeInOverlay(context) {
+    super.PUT(context, ({ db, nodes, ht }) => {
+      const { overlay, treeFrame, asset, edge } = nodes;
+      overlay.append(treeFrame);
+      const svgTree = treeFrame.firstChild;
+      const { width, height } = ht.vb;
+      svgTree.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const [edgesLayer, nodesLayer] = svgTree.children;
+      edgesLayer.replaceChildren();
+      nodesLayer.replaceChildren();
+      for (const seg of ht.edges) {
+        //DomParser does not parse as svg content
+        edgesLayer.insertAdjacentHTML("beforeend", edge.outerHTML);
+        const pathEl = edgesLayer.lastChild;
+        pathEl.setAttribute("d", seg.d);
+        pathEl.dataset.tier = String(seg.tier);
+        edgesLayer.append(pathEl);
+      }
+      for (const item of ht.nodes) {
+        nodesLayer.insertAdjacentHTML("beforeend", asset.outerHTML);
+        const gEl = nodesLayer.lastChild;
+        gEl.dataset.id = item.id;
+        gEl.dataset.tier = String(item.tier);
+        const [rect, titleText, metaText] = gEl.children;
+        rect.setAttribute("x", String(item.x));
+        rect.setAttribute("y", String(item.y));
+        rect.setAttribute("width", String(item.width));
+        rect.setAttribute("height", String(item.height));
+        titleText.setAttribute("x", String(item.x + 10));
+        titleText.setAttribute("y", String(item.y + 15));
+        titleText.textContent = item.label;
+        metaText.setAttribute("x", String(item.x + 10));
+        metaText.setAttribute("y", String(item.y + 28));
+        metaText.textContent = item.sublabel;
+        gEl.lastChild.textContent = item.detail;
+        nodesLayer.append(gEl);
+      }
+      db.children.overlay?.remove();
+      db.append(overlay);
+    });
+  }
+
+  putSitewiseSelctionsInForm(context) {
+    return super.PUT(context, ({ selectors, key }) => {
+      const project = this.#entity[key].children;
+      const form = project[key];
+      const { body, button, rest, endpoint } = form;
+      body[0].hidden = true;
+      button.hidden = true;
+      rest.firstChild.textContent = "Assets";
+      rest.firstChild.selected = true;
+      rest.name = "assetNames";
+      endpoint.firstChild.textContent = "Asset IDs";
+      endpoint.firstChild.selected = true;
+      endpoint.name = "assetIds";
+      rest.after(...selectors.children);
+      return form;
+    });
+  }
+
+  putSelectedAssetInFocus(context) {
+    return super.PUT(context, ({ key, name, id }) => {
+      const project = this.#entity[key].children;
+      const form = project[key];
+      const { assetNames, assetIds } = form;
+      [...assetNames.options, ...assetIds.options].forEach((o) => {
+        if (o.name === name || o.dataset.id === id) o.selected = true;
+      });
+      return form;
+    });
+  }
+
+  deleteOverlayFromDashboard(svg) {
+    return super.DELETE(svg, (g) => {
+      const treeSvg = g.ownerSVGElement;
+      const treeFrame = treeSvg.parentNode;
+      const overlay = treeFrame.parentNode;
+      overlay.hidden = true;
+      return overlay.dataset.for;
+    });
+  }
+
+  #labelize = (type) =>
+    type
+      .replace(/_/g, " ")
+      .replace(/(?<=[a-z])(?=[A-Z])/g, " ")
+      .replace(/\b\w/g, (n) => n.toUpperCase());
+
+  putTilesInOverlay(context) {
+    super.PUT(
+      context,
+      ({ dashboard, overlay, tiles, dto }) => {
+        const template = tiles.firstChild;
+        const fragment = document.createDocumentFragment();
+        for (const t of dto.tiles) {
+          const clone = template.cloneNode(true);
+          const { tileFront, tileBack, tileDrill } = clone.children;
+          const [tileName, valueWrap, tileBar, tileMeta] = tileFront.children;
+          const { tileValue, tileUnit } = valueWrap.children;
+          const { front, back } = t;
+          clone.dataset.property = front.property;
+          clone.dataset.status = front.status;
+          clone.dataset.quality = front.quality;
+          // Front face
+          tileValue.textContent = t.value;
+          tileName.textContent = front.label;
+          tileUnit.textContent = front.unit;
+          tileMeta.textContent = front.age;
+          if (t.bar) this.#drawBar(tileBar, t.bar);
+          else tileBar?.remove();
+          //Back Face
+          back.value = t.value;
+          this.#renderBackEntries(tileBack, back);
+          if (t.drill) {
+            console.log(t.drill);
+
+            tileDrill.dataset.drill = JSON.stringify(t.drill);
+            tileDrill.dataset.propertyName = front.property;
+            tileDrill.dataset.qualities = front.quality;
+            tileDrill.dataset.readingTime = back.readingTime;
+            tileDrill.dataset.aggregates = dto.aggregates[0];
+            // tileDrill.dataset.intervals = dto.intervals[-1]
+            tileDrill.textContent = this.#labelize(t.drill.type);
+            tileBack.append(tileDrill);
+          } else tileDrill.remove();
+          fragment.append(clone);
+        }
+        tiles.replaceChildren(fragment);
+        overlay.append(tiles);
+        dashboard.children.overlay?.remove();
+        dashboard.append(overlay);
+      },
     );
   }
-  putRadioInSelectedFocus(context) {
-    return super.PUT(context, ({ project, key, val }) => {
-      const dashboard = project.dashboard;
-      const staging = dashboard.children.staging;
-      const form = staging.children[key];
-      const equipment = form.equipment;
-      const asset = [...equipment].find(
-        (a) => a.value === val || a.dataset.id === val,
-      );
-      asset.checked = true;
-      return asset;
-    });
-  }
-  putTilesInStaging(context) {
-    super.PUT(context, ({ dashboard, tiles, data, thresholds }) => {
-      const staging = dashboard.children.staging;
-      tiles = staging.children.tiles || tiles
-      const tile = tiles.firstChild;
-      const fragment = document.createDocumentFragment();
-      Object.entries(data).forEach(([name, value]) => {
-        const clone = tile.cloneNode(true);
-        const { tileName, tileValue } = clone.children;
-        tileName.textContent = name;
-        tileValue.textContent = ` ${value}`;
-        clone.dataset.status = this.#evaluateStatus(name, value, thresholds);
-        fragment.append(clone);
-      });
-      tiles.replaceChildren(fragment);
-      staging.append(tiles);
-    });
-  }
-  #evaluateStatus(name, value, thresholds) {
-    const key = Object.keys(thresholds).find((k) => name.endsWith(k));
-    if (!key) return "ok";
-    const { warn, crit, direction } = thresholds[key];
-    if (direction === "above") {
-      if (value >= crit) return "critical";
-      if (value >= warn) return "warning";
-    } else {
-      if (value <= crit) return "critical";
-      if (value <= warn) return "warning";
+
+  #renderBackEntries(tileBack, back) {
+    const rowTemplate = tileBack.firstChild;
+    const rows = document.createDocumentFragment();
+    for (const [key, value] of Object.entries(back)) {
+      const row = rowTemplate.cloneNode(true);
+      row.dataset.field = key;
+      const formatted = value != null && value !== "" ? value : "--";
+      row.textContent = `${this.#labelize(key)}: ${formatted}`;
+      rows.append(row);
     }
-    return "ok";
+    tileBack.replaceChildren(rows);
+  }
+
+  #drawBar(svg, { zones, marker }) {
+    const barGraph = svg.children;
+    for (const [id, [from, to]] of Object.entries(zones)) {
+      const rect = barGraph[id];
+      rect.setAttribute("x", String(from));
+      rect.setAttribute("width", String(to - from));
+    }
+    barGraph.marker.setAttribute("x", String(marker));
   }
 }
