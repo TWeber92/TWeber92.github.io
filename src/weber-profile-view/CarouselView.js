@@ -16,7 +16,7 @@ export class CarouselView {
   get routes() {
     const routes = new Map();
     Array.from({ length: 7 }, (_, i) =>
-      routes.set(`/slide/${i}`, [updateCarousel]),
+      routes.set(`#/slide/${i}`, [updateCarousel]),
     );
     return routes;
   }

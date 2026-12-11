@@ -30,7 +30,7 @@ export class IoTSiteWiseView {
       "iot-sitewise/active/CHILD1",,
     ];
     for (const action of actions) {
-      routes.set(`/project/${action}`, [postProject, updateIoTSitewise]);
+      routes.set(`#/project/${action}`, [postProject, updateIoTSitewise]);
     }
     return routes;
   }

@@ -27,7 +27,7 @@ export const handler = async (e) => {
   const updateState = () => {
     const name = form?.name ?? req.body.project;
     const hierarchy = depth?.value ?? req.body.depth;
-    const targetPath = `/project/${name}/active/${hierarchy}?id=${assetId}`;
+    const targetPath = `#/project/${name}/active/${hierarchy}?id=${assetId}`;
     if (window.location.pathname !== targetPath)
       history.pushState(
         {

@@ -28,7 +28,7 @@ export class ProjectView {
       "iot-sitewise",
     ];
     for (const slug of paths) {
-      routes.set(`/project/${slug}/active`, [postProject]);
+      routes.set(`#/project/${slug}/active`, [postProject]);
     }
     return routes;
   }

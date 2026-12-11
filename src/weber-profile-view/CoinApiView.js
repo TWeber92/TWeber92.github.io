@@ -16,7 +16,7 @@ export class CoinApiView {
         "coin-api/active",,
       ];
       for (const action of actions) {
-        routes.set(`/project/${action}`, [postProject, postForm]);
+        routes.set(`#/project/${action}`, [postProject, postForm]);
       }
       return routes;
     }

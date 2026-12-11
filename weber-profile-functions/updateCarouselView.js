@@ -14,7 +14,7 @@ export const handler = async (e) => {
   };
 
   await router[direction]();
-  const targetPath = `/slide/${responseBody ?? 0}`;
+  const targetPath = `#/slide/${responseBody ?? 0}`;
   if (window.location.pathname !== targetPath)
     history.pushState(
       {

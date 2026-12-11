@@ -17,7 +17,7 @@ export const handler = async (e) => {
 
   const [, , projectKey, pos] = e.pathName ? e.pathName.split("/") : [];
   const button = e.pathName ? { name: projectKey, dataset: { pos } } : e.target;
-  const targetPath = `/project/${button.name}/active`;
+  const targetPath = `#/project/${button.name}/active`;
   if (window.location.pathname !== targetPath)
     history.pushState(
       {

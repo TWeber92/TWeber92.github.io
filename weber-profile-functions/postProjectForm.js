@@ -84,7 +84,7 @@ export const handler = async (e) => {
     "coin-api": async () => {
       const params = e.params ? Object.fromEntries(e.params) : {};
       const stateName = req.body.parameter || params.stateName;
-      const targetPath = `/project/${project}/active?stateName=${stateName}`;
+      const targetPath = `#/project/${project}/active?stateName=${stateName}`;
       if (e.pathName) {
         if (!e.params) return;
         form = getForm({
