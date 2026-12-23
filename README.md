@@ -1,126 +1,100 @@
-# portfolio-v2
+# TWeber92 Portfolio
 
-A multi-backend portfolio runtime. Six live services, one frontend carousel, zero build-step frameworks.
+A vanilla JavaScript portfolio that presents live backend projects in a DOM-driven carousel.
 
-**Live:** [TWeber92.github.io](https://TWeber92.github.io)
+**Live site:** [TWeber92.github.io](https://tweber92.github.io/)
 
----
+There is no build system or frontend framework. The browser imports native ES modules, creates the interface from JavaScript, routes hash-based URLs, and connects directly to live APIs.
 
-## What this is
+## Projects
 
-Most portfolios are a static site with a few screenshots. This one is a **runtime** — a carousel that assembles each project's UI on demand, caches it in a DOM-based virtual database, and keeps the visuals in sync with live backends through a shared repository/service contract.
+The portfolio includes six interactive project integrations:
 
-Each project is a different backend stack (Spring Boot, Maven, PostgreSQL-backed Spring Security, Java/Spring, Cloudflare Workers) with its own cold-start profile, DTO shape, and CRUD semantics. The frontend treats them uniformly through a small set of inherited primitives.
+| Project | API provider | Purpose |
+|---|---|---|
+| Spring REST Security | Render | Customer CRUD operations |
+| Authors & Novels | Render | Author and novel CRUD operations |
+| Cab Booking | Render | Booking and availability operations |
+| Maven Library | Render | Library members and books |
+| AWS IoT SiteWise | Render | Asset hierarchy and SiteWise actions |
+| Coin API | Cloudflare Workers | Cryptocurrency collection data |
 
----
+The profile metadata and project state API are served by Cloudflare Workers. Static assets and the technology icons are hosted with the frontend.
 
-## Architecture at a glance
+## Architecture
 
-```text
-ProjectService (contract)
- ├─ AuthorsNovelsService  → AuthorsNovelsRepository  → Render (Spring Boot + Postgres)
- ├─ MavenLibraryService   → MavenLibraryRepository   → Render (Java/Maven)
- ├─ CabBookingService     → CabBookingRepository     → Render (Spring Boot)
- └─ ...                   → ...                      → Cloudflare Workers (schema/cache)
-```
-
-### The execution flow
-
-Events do not bind directly to components. The app uses a delegated event routing system to keep the DOM tree decoupled from business logic:
+The application follows a layered structure based on browser-side contracts:
 
 ```text
-EventRegister (global listeners)
-  ↓
-index.js (routes by node id and listener type)
-  ↓
-Specific Handler
-  ↓
-Controller (orchestrates request/response)
-  ↓
-Service (inherits ProjectService contract)
-  ↓
-Repository (DOM cache or network)
-  ↓
-Client (API or Browser)
+View
+  -> Controller
+  -> Service
+  -> Repository
+  -> APIClient or DocumentClient
 ```
 
-### The seam
+| Layer | Responsibility |
+|---|---|
+| `Application` | Instantiates clients, repositories, services, controllers, and project integrations |
+| `View` | Creates view models and visible DOM containers |
+| `Controller` | Adapts requests into service operations |
+| `Service` | Implements project behavior and shared project logic |
+| `Repository` | Reads or mutates the DOM cache and calls backend APIs |
+| `Client` | Sends HTTP requests or performs DOM operations |
+| `DTO` | Maps backend responses into browser-facing shapes |
+| `Entity` | Represents assembled project state |
+| `Enum` | Stores routes, endpoint URLs, actions, assets, and text |
+| `Validation` | Validates form payloads before submission |
 
-Every service inherits the same primitives — `handleTerminal`, `putTableTogether`, `putRowIntoTable`, `getRowByColumnValue`, `deleteRowFromTable` — and only differs in DTO→schema mapping and endpoint calls. Adding a backend means writing **one repo and one service**. The base doesn't change.
+### DOM state
 
-### The store
+The browser cache is stored in a JavaScript entity map. Repositories use `DocumentClient` operations to assemble and mutate project elements, tables, forms, and terminal output. Switching projects replaces the active slide instead of rebuilding the whole page.
 
-The DOM *is* the database. `#entity[key]` holds each assembled project. `DocumentClient` provides `GET` / `PUT` / `DELETE` over cached nodes. Mutations happen in place; the terminal shows raw API responses alongside the synced canvas.
+### Hash routing
 
-### The network
+The application uses URL fragments for navigation:
 
-| Layer | Provider | Role | Cold start |
-|---|---|---|---|
-| Schema | Cloudflare Workers | Serves table shapes | ❌ none |
-| CRUD | Render (Spring Boot, Java/Maven) | Live data operations | ✅ yes |
-| Cache | In-memory `#entity` | Assembled projects | — |
+- `#/slide` and `#/slide/prev` / `#/slide/next` navigate the carousel
+- `#/project/<project>/<position>` load a project into a slide
+- `#/page/about`, `#/page/contact`, and `#/page/projects` open page overlays
 
-The frontend caches assembled projects so slide-switching is a node swap, not a refetch.
+`EventRegister` listens for browser events and `weber-profile-functions/index.js` dispatches event and route handlers.
 
----
+## HTTP behavior
 
-## Working projects (5 of 7)
+`APIClient` uses the browser `fetch` API with JSON request and response handling. Requests include credentials and return normalized success, client-error, server-error, or network-error results.
 
-| Project | Stack | Highlights | Status |
-|---|---|---|---|
-| **Authors & Novels** | Spring Boot + Postgres | CRUD, cascade delete, nested DTOs | ✅ |
-| **Maven Library** | Java/Maven + Postgres | Members, books, FK traversal | ✅ |
-| **Cab Booking** | Spring Boot + Postgres | Booking flow, live availability mutation | ✅ |
-| **Spring Security** | Spring Boot + Postgres | Customer CRUD | ✅ |
-| **Coin Collection** | Cloudflare Workers | External API consumer | ✅ |
-| Two more | — | — | 🚧 in progress |
+API bases are declared in:
 
----
+- `src/weber-profile-enum/RenderBaseUrls.js`
+- `src/weber-profile-enum/CloudFlareBaseUrls.js`
 
-## Why it's built this way
-
-> **Inheritance for contract, not sharing.**
-> Six backends, one set of primitives. The base enforces the response gate and DOM-write patterns so no service can drift.
-
-> **DTOs as schema mappers.**
-> Each backend's response shape maps to a table schema in one place — `AuthorsNovelsDTO`, `MavenLibraryDTO`. Hibernate for the DOM.
-
-> **DOM as persistence.**
-> No client-side framework, no state library. The canvas *is* the state, and the seams (`#entity`, `DocumentClient`) make it addressable.
-
----
-
-## Known trade-offs
-
-- ⚠️ **Cold starts on Render are real** — the cache layer exists because of them.
-- ⚠️ **DTO mapping is per-project** — the abstraction stops at *shape → schema*, which is where the real variation lives.
-- ⚠️ **Two projects still in progress** — the carousel handles a not-yet-ready project gracefully.
-
----
+Render-backed services may have cold starts. The portfolio exposes request status and response output in an on-page terminal.
 
 ## Run locally
 
-Static HTML / CSS / JS. No build step. No bundler. The browser is the runtime.
+The site can be served by any static HTTP server. A server is required because the browser loads JavaScript modules and root-relative assets.
+
+Using Node.js's `npx serve`:
 
 ```bash
 npx serve .
 ```
 
-or
+Using Python:
 
 ```bash
-python3 -m http.server
+python3 -m http.server 8000
 ```
 
-Then open `http://localhost:3000` (or `:8000`).
+Then open `http://localhost:3000` or `http://localhost:8000`.
 
----
-
-## Repository Layout
+## Repository layout
 
 ```text
 TWeber92.github.io/
 ├── assets/
+│   └── icons/              # Technology and provider SVGs
 ├── src/
 │   ├── weber-profile-client/       # API, Browser, and Document clients
 │   ├── weber-profile-controller/   # Orchestrates request/response
@@ -136,13 +110,20 @@ TWeber92.github.io/
 │   ├── styles/                     # carousel.css, header.css, project.css, index.css
 │   ├── weber-profile-functions/    # Global event handlers (post, update, etc.)
 │   ├── Application.js
+│   ├── DocumentStore.js
 │   ├── EventRegister.js
 │   ├── HtmlStore.js
-│   ├── View.js
-│   └── index.js                    # Entry point and event router
-└── tests/
+│   └── View.js
+├── styles/
+├── weber-profile-functions/
+├── .github/modernize/
+├── index.html
+└── README.md
 ```
 
----
+## Development notes
 
-<p align="center"><em>Six backends. One carousel. No framework.</em></p>
+- Development requires only a static file server and a modern browser.
+- The project has no package manifest, bundler, transpiler, or build step.
+- JavaScript uses ES modules and browser APIs such as `fetch`, `DOMParser`, dialogs, and hash navigation.
+- Root-relative paths in `index.html` and JavaScript require hosting from the repository root.
