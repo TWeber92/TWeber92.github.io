@@ -1,135 +1,151 @@
-/* 1. The Header Base */
+/* 1. Header Base */
 .doc-header {
+  --surface: #1e1e1e;
+  --surface-hover: #2d2d2d;
+  --border: #333;
+  --border-hover: #444;
+  --ink: #d4d4d4;
+  --ink-strong: #fff;
+  --accent-blue: #569cd6;
+  --accent-green: #4ec9b0;
+
   margin: auto;
   width: 95%;
-  font-family: "Fira Code", "Courier New", monospace; /* Terminal font */
+  font-family: "Fira Code", "Courier New", monospace;
+  font-size: clamp(1rem, 4cqw, 1.25rem);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #333; /* Subtle divider */
-  color: #d4d4d4; /* Off-white text */
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+
+  /* Title (Terminal Prompt Style) */
+  & #title {
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+
+    &::before {
+      content: "> ";
+      color: var(--accent-green);
+    }
+  }
+
+  /* Hamburger (hidden on desktop, shown on mobile) */
+  & #hamburger {
+    display: none;
+    cursor: pointer;
+    font-size: 1.5rem;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
+
+  /* Navigation (inline on desktop, popover drawer on mobile) */
+  & #menu {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+
+    & > ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    & .nav-item {
+      all: unset;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 0.9rem;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--surface-hover);
+        border-color: var(--border-hover);
+        color: var(--ink-strong);
+      }
+    }
+  }
 }
 
-header {
-  font-size: clamp(1rem, 4cqw, 1.25rem);
-}
-
-/* 2. The Title (Terminal Prompt Style) */
-header #title {
-  margin: 0;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #569cd6; /* Blue accent to match headers */
-}
-
-header #title::before {
-  content: "> "; /* Terminal prompt */
-  color: #4ec9b0; /* Green accent */
-}
-
-/* 3. Desktop Navigation Menu */
-.nav-desktop {
-  display: flex;
-  gap: 1.5rem;
-  margin: 0;
-  padding: 0;
-}
-
-.nav-desktop .nav-item {
-  all: unset;
-  cursor: pointer;
-  color: #d4d4d4;
-  font-size: 0.9rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-}
-
-.nav-desktop .nav-item:hover {
-  background: #2d2d2d;
-  border: 1px solid #444;
-  color: #fff;
-}
-
-/* 4. The Hamburger (Mobile) */
-.menu-hamburger {
-  display: none;
-  cursor: pointer;
-  font-size: 1.5rem;
-  background: transparent;
-  border: none;
-  color: #d4d4d4;
-  transition: transform 0.2s ease;
-}
-
-.menu-hamburger:hover {
-  transform: scale(1.1);
-}
-
-/* 5. Mobile Navigation Drawer */
-nav[hidden] {
-  display: none;
-}
-
-.nav-mobile {
-  position: absolute;
-  top: 80px; /* Just below the header */
-  right: 5%; /* Align with header padding */
-  min-width: 200px;
-  width: 250px;
-  background: #1e1e1e; /* Slide card dark background */
-  border: 1px solid #333;
-  border-radius: 8px;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
-  z-index: 100;
-  font-family: "Fira Code", "Courier New", monospace;
-}
-
-.nav-mobile .nav-item {
-  all: unset;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  font-size: 0.9rem;
-  font-weight: normal;
-  cursor: pointer;
-  color: #d4d4d4;
-  border-radius: 4px;
-  transition: background 0.2s;
-}
-
-.nav-mobile .nav-item:hover {
-  background: #2d2d2d;
-  color: #fff;
-}
-
-/* 6. State handling */
+/* 2. State Handling */
 [data-nav-item] {
   cursor: pointer;
   pointer-events: auto;
 }
 
-#about[hidden],
-#contact[hidden] {
-  display: none;
+/* 3. Desktop Override: Beat UA [popover]:not(:popover-open) rule */
+@media (min-width: 769px) {
+  .doc-header #menu {
+    display: flex !important;
+    position: static;
+  }
 }
 
-/* 7. Responsive Break */
+/* 4. Mobile Breakpoint: Popover Drawer + Hamburger */
 @media (max-width: 768px) {
-  .menu-hamburger {
-    display: block; /* Show burger */
-  }
-  .nav-desktop {
-    display: none; /* Hide desktop menu */
-  }
   .doc-header {
-    border-bottom: none; /* Cleaner look on mobile */
+    border-bottom: 0;
+
+    & #hamburger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    & #menu {
+      position: fixed;
+      inset: 4.5rem 5% auto auto;
+      min-width: 200px;
+      width: min(250px, 90vw);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      z-index: 100;
+
+      &:popover-open {
+        display: block;
+      }
+
+      & > ul {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+      }
+
+      & .nav-item {
+        display: flex;
+        justify-content: flex-start;
+        padding: 0.75rem 1rem;
+      }
+    }
   }
 }

@@ -92,7 +92,6 @@ export class ProjectService {
   }
 
   putInputControlsInClient(projectKey, endpoint) {
-    console.log(projectKey, endpoint);
     const project = this.#repo.getProjectFromEntity(projectKey);
     const hidden = project[projectKey].parameter.hidden;
     if (hidden && /\{.*?\}/.test(endpoint)) {
@@ -102,10 +101,13 @@ export class ProjectService {
     }
     if (!hidden) this.#repo.deleteParameterInputFromDisplay(projectKey);
   }
-  putClientBodyOnOffDisplay(id) {
-    const project = this.getProjectFromEntity(id);
-    const form = project[id];
-    this.#repo.putClientBodyOnOffDisplay(form);
+  putRequiredOnTextarea(textarea) {
+    console.log(textarea);
+    
+    textarea.required = !textarea.required;
+    // const project = this.getProjectFromEntity();
+    // const form = project[id];
+    // this.#repo.putClientBodyOnOffDisplay(form);
   }
   putSelectedProjectInSlide(slide, project) {
     this.#repo.deleteCardFromProjectDisplay(slide);

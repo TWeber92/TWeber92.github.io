@@ -55,9 +55,10 @@ export class SpringSecurityController {
   }
 
   async putSpringSecurityProjectInSlide(req, res) {
-    const { button, carousel } = req.body;
+    const { project, position, carousel } = req.body;
     await this.#service.putSpringSecurityProjectInSlide(
-      button,
+      project,
+      position,
       carousel.slides,
     );
     res.obj(null);
@@ -71,6 +72,6 @@ export class SpringSecurityController {
       endpoint,
       parameter,
     );
-    res.obj(result || null)
+    res.obj(result || null);
   }
 }

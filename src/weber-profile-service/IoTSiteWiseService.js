@@ -38,7 +38,7 @@ export class IoTSiteWiseService extends ProjectService {
     const clientForm = project[key];
     assetId = assetId || clientForm.assetIds.value;
     const dashboard = project.dashboard;
-    payload = !payload
+    payload = !payload.interval //default run
       ? {
           assetId,
           interval,
@@ -67,10 +67,6 @@ export class IoTSiteWiseService extends ProjectService {
         .filter((pt) => Number.isFinite(pt.value));
       const valObjs = points.map((pt) => pt.value);
       const sum = valObjs.reduce((a, b) => a + b, 0);
-      // const formatTimestamp = (bucket) =>
-      //   bucket?.timestamp != null
-      //     ? new Date(bucket.timestamp * 1000).toLocaleString()
-      //     : "--";
       const dto = IoTSiteWiseDTO.from({
         sum,
         meta,
@@ -78,7 +74,6 @@ export class IoTSiteWiseService extends ProjectService {
         valObjs,
         buckets,
         propertyName,
-        // formatTimestamp,
         aggregates: [
           ...new Set(
             buckets.flatMap((bucket) => {
@@ -123,7 +118,7 @@ export class IoTSiteWiseService extends ProjectService {
     const clientForm = project[key];
     assetId = assetId || clientForm.assetIds.value;
     const dashboard = project.dashboard;
-    payload = !payload
+    payload = !payload.maxResults //default run
       ? {
           assetId,
           endDate,
@@ -156,9 +151,13 @@ export class IoTSiteWiseService extends ProjectService {
       });
       const { overlay, controls, history, visual, summary, details, node } =
         IoTSiteWiseView.from({});
+
+      console.log(controls);
       const nodes = super.getProjectPartsWithHtml(
-        overlay + controls + history + visual + summary + details + node,
+        controls + overlay + history + visual + summary + details + node,
       );
+
+      console.log([...nodes]);
       this.#handleOverlay(
         dto,
         nodes,
@@ -174,6 +173,8 @@ export class IoTSiteWiseService extends ProjectService {
     } else return response;
   }
   #handleOverlay(dto, nodes, db, control, details, dropdowns) {
+    console.log(nodes.controls);
+
     const form = this.#repo.putAssetOverlayOverStaging({
       db,
       nodes,
@@ -228,14 +229,13 @@ export class IoTSiteWiseService extends ProjectService {
           isNumber && !stateLabel && drillSuffix
             ? drill_actions[drillSuffix]
             : null;
-        console.log(drill);
-
         const bar = threshold
           ? IoTSiteWise.from({ pct, value, ...threshold }).to().bar
           : null;
         return {
           bar,
           drill,
+          id: assetId,
           value: stateLabel ?? String(value),
           ...IoTSiteWiseDTO.from({ name, ...reading, ageLabel, threshold }).to()
             .tile,
@@ -250,9 +250,9 @@ export class IoTSiteWiseService extends ProjectService {
     } else return response;
   }
 
-  async putIoTSiteWiseProjectInSlide(button, slides) {
-    const key = button.name;
-    const slide = slides[button.dataset.pos];
+  async putIoTSiteWiseProjectInSlide(projectKey, position, slides) {
+    const key = projectKey;
+    const slide = slides[position];
     const projectCache = this.#repo.entity?.[key];
     if (projectCache)
       return super.putSelectedProjectInSlide(slide, projectCache);
@@ -291,7 +291,6 @@ export class IoTSiteWiseService extends ProjectService {
       });
     });
     this.putDashboardTogether(lines.names, lines.ids, key);
-    form.actions.options[hierarchy[0].toLowerCase()].selected = true;
   }
 
   putLinesBackInStaging(key) {
@@ -316,9 +315,12 @@ export class IoTSiteWiseService extends ProjectService {
         dropdown: form[name],
         options,
       });
-      form.actions.options[hierarchy[0].toLowerCase()].selected = true;
-      form.depth.hidden = false;
     });
+    const actions = form.actions;
+    actions.disabled = false;
+    const action = actions.options.hierarchy;
+    action.selected = true;
+    form.depth.hidden = false;
   }
 
   putDashboardTogether(assetNames, assetIds, key) {
@@ -334,6 +336,8 @@ export class IoTSiteWiseService extends ProjectService {
   }
 
   async putLineAssetInStaging(key, id, depth) {
+    const project = super.getProjectFromEntity(key);
+    const form = project[key];
     const { STAGING } = IoTSiteWiseEndpoints;
     const payload = { parentAssetId: id, hierarchy: depth };
     const result = JSON.parse(
@@ -341,7 +345,7 @@ export class IoTSiteWiseService extends ProjectService {
     );
     const response = super.handleTerminal(key, result);
     if (response.success) {
-      const { parent, children } = SiteWiseDTO.from(result).to();
+      const { parent, children } = IoTSiteWiseDTO.from(result).to().assets;
       const props = Object.fromEntries(
         parent.properties.map((p) => [p.propertyName, p.latestValue]),
       );
@@ -362,8 +366,6 @@ export class IoTSiteWiseService extends ProjectService {
         },
         { names: [parent.name], ids: [parent.id] },
       );
-      const project = super.getProjectFromEntity(key);
-      const form = project[key];
       Object.entries({ assetIds: ids, assetNames: names }).forEach(
         ([name, value]) => {
           const options = value.map((o, i) => super.getOption(o, ids[i]));
@@ -374,17 +376,24 @@ export class IoTSiteWiseService extends ProjectService {
           });
         },
       );
+      form.actions.disabled = true;
     } else return response;
   }
-  putActiveAssetInDropdowns(assetId, key) {
-    console.log(assetId, key);
+  async putActiveAssetInDropdowns(projectKey, assetId) {
     const name = { ...IoTSiteWiseLines, ...IoTSiteWiseChildren }[assetId];
-    console.log(name);
-
-    const form = this.#repo.putSelectedAssetInFocus({ key, name, id: assetId });
-    const options = Object.keys(IoTSiteWiseActions).map((o) =>
-      super.getOption(o),
-    );
+    const form = this.#repo.putSelectedAssetInFocus({
+      name,
+      id: assetId,
+      key: projectKey,
+    });
+    if (form.checkValidity() && !form.actions.disabled) {
+      form.requestSubmit();
+      return;
+    }
+    form.actions.disabled = false;
+    const options = Object.keys(IoTSiteWiseActions)
+      .slice(1)
+      .map((o) => super.getOption(o));
     this.#repo.putOptionsInDropDown({
       dropdown: form.actions,
       options,
@@ -470,10 +479,10 @@ export class IoTSiteWiseService extends ProjectService {
       vb: { width: WIDTH, height: bottom + 16 },
     };
   }
-  deleteOverlayFromDashboard(svg) {
-    const key = this.#repo.deleteOverlayFromDashboard(svg);
-    const project = super.getProjectFromEntity(key);
-    const form = project[key];
-    return { form };
+  deleteOverlayFromDashboard(projectKey) {
+    this.#repo.deleteOverlayFromDashboard(projectKey);
+    // const project = super.getProjectFromEntity(key);
+    // const form = project[key];
+    // return { form };
   }
 }

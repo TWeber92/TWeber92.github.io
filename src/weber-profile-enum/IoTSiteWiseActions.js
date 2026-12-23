@@ -1,4 +1,6 @@
 export const IoTSiteWiseActions = Object.freeze({
+  Hierarchy: async (req, res, controller) =>
+    controller.putLineAssetInStaging(req, res),
   Overview: async (req, res, controller) =>
     controller.getAssetMetricLatestValue(req, res),
   "Hierarchy Tree": async (req, res, controller) =>

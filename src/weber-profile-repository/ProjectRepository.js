@@ -79,7 +79,7 @@ export class ProjectRepository extends DocumentClient {
   putSelectedProjectInSlide(entity) {
     super.PUT(entity, ({ s, p }) => {
       p.hidden = false;
-      s.replaceChild(p, s.lastChild);
+      if (p !== s.lastChild) s.replaceChild(p, s.lastChild);
     });
   }
   putProjectAssemblyInSlide(entity) {
@@ -100,6 +100,7 @@ export class ProjectRepository extends DocumentClient {
       const form = project.children[id];
       const queryParam = form.parameter;
       queryParam.hidden = false;
+      queryParam.required = true;
       return queryParam;
     });
   }
@@ -114,8 +115,8 @@ export class ProjectRepository extends DocumentClient {
       terminal.open = true;
     });
   }
-  putClientBodyOnOffDisplay(form) {
-    super.PUT(form.children.textarea, (ta) => (ta.hidden = !ta.hidden));
+  putRequiredOnTextare(form) {
+    super.PUT(form.textarea, (ta) => (ta.required = !ta.required));
   }
   putRowIntoTable(context) {
     super.PUT(context, ({ table, row }) => {
@@ -172,10 +173,11 @@ export class ProjectRepository extends DocumentClient {
     return tableWrapper;
   }
   deleteParameterInputFromDisplay(formId) {
-    super.PUT(
-      formId,
-      (id) => (this.#entity[id].children[id].parameter.hidden = true),
-    );
+    super.PUT(formId, (id) => {
+      const parameter = this.#entity[id].children[id].parameter;
+      parameter.hidden = true;
+      parameter.required = false;
+    });
   }
   deleteCardFromProjectDisplay(slide) {
     super.DELETE(slide, (s) => {

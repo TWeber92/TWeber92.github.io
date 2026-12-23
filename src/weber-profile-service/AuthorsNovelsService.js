@@ -89,14 +89,14 @@ export class AuthorsNovelsService extends ProjectService {
     } else return response;
   }
 
-  async putAuthorsNovelsProjectInSlide(button, slides) {
-    const key = button.name;
-    const slide = slides[button.dataset.pos];
+  async putAuthorsNovelsProjectInSlide(projectKey, position, slides) {
+    const key = projectKey;
+    const slide = slides[position];
     const projectCache = this.#repo.entity?.[key];
     if (projectCache)
       return super.putSelectedProjectInSlide(slide, projectCache);
     const rest = Object.keys(AuthorsNovelsRoutes);
-    const schemas = await this.#repo.getAuthorsNovelsTableSchema(button.name);
+    const schemas = await this.#repo.getAuthorsNovelsTableSchema(projectKey);
     const tables = super.putTableTogether(schemas.data);
     super.putProjectInSlide(key, slide, rest, tables);
   }

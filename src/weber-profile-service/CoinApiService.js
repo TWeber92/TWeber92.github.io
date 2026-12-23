@@ -35,17 +35,12 @@ export class CoinApiService extends ProjectService {
         this.#browser.putLocalStorageByKey(name, value);
   }
 
-  async getQuarterByStateName(projectKey, method, endpoint, stateName, state) {
-    endpoint = endpoint.replace("{stateName}", stateName);
+  async getQuarterByStateName(projectKey, method, endpoint, stateName) {
+    endpoint = endpoint.replace("{stateName}", stateName).replace(/%3f/gi, "?");
     const cached = this.#browser.getSessionStorageByKey(this.#SESSION_KEY);
     const result =
       cached[stateName] ??
-      (await this.#repo.getQuarterByStateName(
-        method,
-        endpoint,
-        state.push,
-        state.path,
-      ));
+      (await this.#repo.getQuarterByStateName(method, endpoint));
     const response = super.handleTerminal(projectKey, result);
     if (response.success) {
       const { overlay } = ProjectView.from(result);
@@ -156,9 +151,9 @@ export class CoinApiService extends ProjectService {
     if (!response.success) return response;
   }
 
-  async putCoinApiProjectInSlide(button, slides) {
-    const key = button.name;
-    const slide = slides[button.dataset.pos];
+  async putCoinApiProjectInSlide(projectKey, position, slides) {
+    const key = projectKey;
+    const slide = slides[position];
     const projectCache = this.#repo.entity?.[key];
     if (projectCache)
       return super.putSelectedProjectInSlide(slide, projectCache);

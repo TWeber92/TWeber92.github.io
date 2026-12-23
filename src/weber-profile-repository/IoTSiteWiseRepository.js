@@ -27,8 +27,6 @@ export class IoTSiteWiseRepository extends DocumentClient {
   }
 
   async getAssetHierarchyById(endpoint, payload) {
-    console.log(payload);
-    
     const ex = new RenderAPIException({ operation: "getAssetHierarchyById" });
     ex.toToast({ ...ex.to() });
     const result = await this.#render.GET(endpoint, "POST", {}, payload);
@@ -37,6 +35,8 @@ export class IoTSiteWiseRepository extends DocumentClient {
   }
 
   async getAssetMetricLatestValue(payload) {
+    console.log(payload);
+
     const ex = new RenderAPIException({
       operation: "getAssetMetricLatestValue",
     });
@@ -72,37 +72,44 @@ export class IoTSiteWiseRepository extends DocumentClient {
 
   putLinesInStaging(context) {
     super.PUT(context, ({ key, staging, lines, names, ids }) => {
-      const project = this.#entity[key];
-      const dashboard = project.children.dashboard;
+      const project = this.#entity[key].children;
+      const depth = project[key].depth.value;
+      const hierarchy = project[key].actions.lastChild;
+      hierarchy.selected = true;
+      const dashboard = project.dashboard;
+      const ul = lines.firstChild;
       const equipment = names.map((n, i) => {
-        const line =
-          i === 0 ? lines.firstChild : lines.firstChild.cloneNode(true);
-        line.name = n;
-        line.dataset.id = ids[i];
+        const li = ul.firstChild.cloneNode(true);
+        const line = li.firstChild;
+        const base = line.href;
+        line.href = `${base}?assetIds=${ids[i]}&depth=${depth}&actions=${hierarchy.value}`;
         line.textContent = n;
-        return line;
+        return li;
       });
-      staging.append(...equipment);
+      ul.replaceChildren(...equipment);
+      staging.append(ul);
       dashboard.replaceChildren(staging);
     });
   }
   putEquipmentInStaging(context) {
     super.PUT(context, ({ key, nodes, children }) => {
-      const { back, assets, parent, child } = nodes;
+      const { back, assets, line, machine } = nodes;
       const project = this.#entity[key];
       const dashboard = project.children.dashboard;
       const staging = dashboard.firstChild;
       staging.replaceChildren(back, assets);
       const machines = children.flatMap((c) => {
-        const clone = child.cloneNode(true);
+        const clone = machine.cloneNode(true);
+        clone.htmlFor = c.name;
         const span = clone.lastChild;
-        const equipment = clone.children.equipment;
-        equipment.value = c.name;
+        const equipment = clone.children.radio;
+        equipment.id = c.name;
+        equipment.value = c.id;
         equipment.dataset.id = c.id;
         span.textContent = c.name;
         return [clone];
       });
-      assets.append(parent, ...machines);
+      assets.append(line, ...machines);
       project.children[key].depth.hidden = true;
     });
   }
@@ -118,8 +125,9 @@ export class IoTSiteWiseRepository extends DocumentClient {
 
   putAssetOverlayOverStaging(context) {
     return super.PUT(context, ({ sd, cd, d, db, control, nodes }) => {
-      const { overlay, controls, visual, summary, details } = nodes;
+      console.log(nodes);
 
+      const { overlay, controls, visual, summary, details } = nodes;
       db.children.overlay?.remove();
       controls.lastChild.before(control);
       overlay.append(controls, visual, summary, details);
@@ -127,6 +135,7 @@ export class IoTSiteWiseRepository extends DocumentClient {
       this.putAssetSummary({ summary, data: sd });
       this.putAssetChart({ visual, data: cd });
       this.putAssetDetails({ details, data: d });
+      overlay.show();
       return controls;
     });
   }
@@ -198,6 +207,7 @@ export class IoTSiteWiseRepository extends DocumentClient {
   putHierarchyTreeInOverlay(context) {
     super.PUT(context, ({ db, nodes, ht }) => {
       const { overlay, treeFrame, asset, edge } = nodes;
+      const base = asset.href;
       overlay.append(treeFrame);
       const svgTree = treeFrame.firstChild;
       const { width, height } = ht.vb;
@@ -214,8 +224,9 @@ export class IoTSiteWiseRepository extends DocumentClient {
         edgesLayer.append(pathEl);
       }
       for (const item of ht.nodes) {
+        asset.href = `${base}?assetIds=${item.id}&reFocus=true`;
         nodesLayer.insertAdjacentHTML("beforeend", asset.outerHTML);
-        const gEl = nodesLayer.lastChild;
+        const gEl = nodesLayer.lastChild.firstChild; // <a> > <g class="tree-node">
         gEl.dataset.id = item.id;
         gEl.dataset.tier = String(item.tier);
         const [rect, titleText, metaText] = gEl.children;
@@ -230,10 +241,10 @@ export class IoTSiteWiseRepository extends DocumentClient {
         metaText.setAttribute("y", String(item.y + 28));
         metaText.textContent = item.sublabel;
         gEl.lastChild.textContent = item.detail;
-        nodesLayer.append(gEl);
       }
       db.children.overlay?.remove();
       db.append(overlay);
+      overlay.show();
     });
   }
 
@@ -258,22 +269,30 @@ export class IoTSiteWiseRepository extends DocumentClient {
   putSelectedAssetInFocus(context) {
     return super.PUT(context, ({ key, name, id }) => {
       const project = this.#entity[key].children;
+      const dashboard = project.dashboard.children;
+      const assets = dashboard.staging.children.assets;
       const form = project[key];
       const { assetNames, assetIds } = form;
       [...assetNames.options, ...assetIds.options].forEach((o) => {
         if (o.name === name || o.dataset.id === id) o.selected = true;
       });
+      if (assets)
+        [...assets?.radio].forEach((r) => {
+          if (r.dataset.id === id) r.checked = true;
+        });
       return form;
     });
   }
 
-  deleteOverlayFromDashboard(svg) {
-    return super.DELETE(svg, (g) => {
-      const treeSvg = g.ownerSVGElement;
-      const treeFrame = treeSvg.parentNode;
-      const overlay = treeFrame.parentNode;
-      overlay.hidden = true;
-      return overlay.dataset.for;
+  deleteOverlayFromDashboard(projectKey) {
+    return super.DELETE(projectKey, (key) => {
+      // const treeSvg = g.ownerSVGElement;
+      // const treeFrame = treeSvg.parentNode;
+      // const overlay = treeFrame.parentNode;
+      const project = this.#entity[key].children;
+      const dashboard = project.dashboard.children;
+      dashboard.overlay?.close();
+      // return overlay.dataset.for;
     });
   }
 
@@ -284,50 +303,64 @@ export class IoTSiteWiseRepository extends DocumentClient {
       .replace(/\b\w/g, (n) => n.toUpperCase());
 
   putTilesInOverlay(context) {
-    super.PUT(
-      context,
-      ({ dashboard, overlay, tiles, dto }) => {
-        const template = tiles.firstChild;
-        const fragment = document.createDocumentFragment();
-        for (const t of dto.tiles) {
-          const clone = template.cloneNode(true);
-          const { tileFront, tileBack, tileDrill } = clone.children;
-          const [tileName, valueWrap, tileBar, tileMeta] = tileFront.children;
-          const { tileValue, tileUnit } = valueWrap.children;
-          const { front, back } = t;
-          clone.dataset.property = front.property;
-          clone.dataset.status = front.status;
-          clone.dataset.quality = front.quality;
-          // Front face
-          tileValue.textContent = t.value;
-          tileName.textContent = front.label;
-          tileUnit.textContent = front.unit;
-          tileMeta.textContent = front.age;
-          if (t.bar) this.#drawBar(tileBar, t.bar);
-          else tileBar?.remove();
-          //Back Face
-          back.value = t.value;
-          this.#renderBackEntries(tileBack, back);
-          if (t.drill) {
-            console.log(t.drill);
-
-            tileDrill.dataset.drill = JSON.stringify(t.drill);
-            tileDrill.dataset.propertyName = front.property;
-            tileDrill.dataset.qualities = front.quality;
-            tileDrill.dataset.readingTime = back.readingTime;
-            tileDrill.dataset.aggregates = dto.aggregates[0];
-            // tileDrill.dataset.intervals = dto.intervals[-1]
-            tileDrill.textContent = this.#labelize(t.drill.type);
-            tileBack.append(tileDrill);
-          } else tileDrill.remove();
-          fragment.append(clone);
-        }
-        tiles.replaceChildren(fragment);
-        overlay.append(tiles);
-        dashboard.children.overlay?.remove();
-        dashboard.append(overlay);
-      },
-    );
+    super.PUT(context, ({ dashboard, overlay, tiles, dto }) => {
+      const template = tiles.firstChild;
+      const fragment = document.createDocumentFragment();
+      for (const t of dto.tiles) {
+        const clone = template.cloneNode(true);
+        const { tileFront, tileBack, drill } = clone.children;
+        const [tileName, valueWrap, tileBar, tileMeta] = tileFront.children;
+        const { tileValue, tileUnit } = valueWrap.children;
+        const { front, back } = t;
+        clone.dataset.property = front.property;
+        clone.dataset.status = front.status;
+        clone.dataset.quality = front.quality;
+        // Front face
+        tileValue.textContent = t.value;
+        tileName.textContent = front.label;
+        tileUnit.textContent = front.unit;
+        tileMeta.textContent = front.age;
+        if (t.bar) this.#drawBar(tileBar, t.bar);
+        else tileBar?.remove();
+        //Back Face
+        back.value = t.value;
+        this.#renderBackEntries(tileBack, back);
+        if (t.drill) {
+          const toDate = (ms) => new Date(ms).toLocaleDateString("en-CA");
+          const anchor = new Date(back.readingTime);
+          const anchorMs = anchor.getTime();
+          const windowMs = 24 * 60 * 60 * 1000; //24h x 60m x 60s x 1000ms
+          const [base] = drill.href.split("?");
+          const params = new URLSearchParams({
+            intervals: t.drill.interval,
+            propertyNames: front.property,
+            qualities: front.quality,
+            startDate: toDate(anchorMs - windowMs),
+            endDate: toDate(anchorMs + windowMs),
+            aggregates: dto.aggregates[0],
+            maxResults: "20",
+            ordering: "DESCENDING",
+            assetIds: t.id,
+            actions: this.#labelize(t.drill.type),
+          });
+          drill.href = `${base}?${params}`;
+          // drill.dataset.drill = JSON.stringify(t.drill);
+          // drill.dataset.propertyName = front.property;
+          // drill.dataset.qualities = front.quality;
+          // drill.dataset.readingTime = back.readingTime;
+          // drill.dataset.aggregates = dto.aggregates[0];
+          // tileDrill.dataset.intervals = dto.intervals[-1]
+          drill.textContent = this.#labelize(t.drill.type);
+          tileBack.append(drill);
+        } else drill.remove();
+        fragment.append(clone);
+      }
+      tiles.replaceChildren(fragment);
+      overlay.append(tiles);
+      dashboard.children.overlay?.remove();
+      dashboard.append(overlay);
+      overlay.show();
+    });
   }
 
   #renderBackEntries(tileBack, back) {

@@ -96,9 +96,49 @@
     }
   }
 
-  /* ::BODY TEXTAREA:: */
+  /* ::BODY TOGGLE:: a checkbox that looks like a button; checked = textarea shown.
+     The checkbox cannot show text, so its value is drawn with ::after. */
+  & input#body {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    max-width: 4rem;
+    margin: 0;
+
+    &::after {
+      content: attr(value);
+    }
+
+    &:checked,
+    &:checked:hover {
+      background: var(--phosphor);
+      color: #000;
+      border-color: var(--phosphor);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--phosphor);
+      outline-offset: 2px;
+    }
+  }
+
+  /* ::BODY TEXTAREA:: a <dialog> that is never opened with open/show(), so CSS
+     shows it. Its dialog defaults (absolute, centered, fit-content, bordered,
+     padded, white) are reset so it behaves like a plain block in the flow. */
   & #textarea {
+    display: none;
+    position: static;
     width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+  }
+
+  &:has(#body:checked) #textarea {
+    display: block;
   }
 
   & textarea {
@@ -115,6 +155,8 @@
   }
 
   /* ::BUTTONS:: */
+
+  & input#body[name="textarea"],
   & button {
     padding: 0.4rem 0.8rem;
     background: var(--border);

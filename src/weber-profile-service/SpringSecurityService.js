@@ -23,9 +23,9 @@ export class SpringSecurityService extends ProjectService {
       super.putTableTogether(customers, database);
     } else return response;
   }
-  async putSpringSecurityProjectInSlide(button, slides) {
-    const key = button.name;
-    const slide = slides[button.dataset.pos];
+  async putSpringSecurityProjectInSlide(projectKey, position, slides) {
+    const key = projectKey;
+    const slide = slides[position];
     const projectCache = this.#repo.entity?.[key];
     if (projectCache)
       return super.putSelectedProjectInSlide(slide, projectCache);

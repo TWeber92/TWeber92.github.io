@@ -20,13 +20,11 @@ export class HeaderRepository extends DocumentClient {
   }
 
   putHeaderAssemblyTogether(entity) {
-    super.PUT(entity, ({ title, menu, hamburger, mobile, buttons }) => {
-      menu.append(...Object.values(buttons)); //buttons needs to be converted to iterable
+    super.PUT(entity, ({ title, menu, hamburger, buttons }) => {
+      menu.firstChild.append(...Object.values(buttons)); //buttons needs to be converted to iterable
       const { header } = this.#entity;
       header.append(title, menu, hamburger);
-      header.after(mobile);
       this.#entity.menu = menu;
-      this.#entity.nav = mobile;
     });
   }
   putNewMenuButtonInHeader(menuBtn) {

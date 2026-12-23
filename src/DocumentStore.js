@@ -15,6 +15,14 @@ export class DocumentStore {
     );
     return new DocumentStore(element, options);
   }
+  
+  static createDialogElement(attributes) {
+    const { element, options } = DocumentStore.#setOptions(
+      document.createElement("dialog"),
+      attributes,
+    );
+    return new DocumentStore(element, options);
+  }
 
   static createNavElement(attributes) {
     const { element, options } = DocumentStore.#setOptions(

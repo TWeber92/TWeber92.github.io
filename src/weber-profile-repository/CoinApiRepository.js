@@ -39,8 +39,7 @@ export class CoinApiRepository extends DocumentClient {
     return result;
   }
 
-  async getQuarterByStateName(method, endpoint, push, path) {
-    if (window.location.pathname !== path) push();
+  async getQuarterByStateName(method, endpoint) {
     const ex = new CloudFlareException({ operation: "getQuarterByStateName" });
     ex.toToast({ ...ex.to() });
     const result = await this.#coinApi.GET(endpoint, method);
@@ -100,6 +99,7 @@ export class CoinApiRepository extends DocumentClient {
       if (dashboard.children.overlay)
         dashboard.replaceChild(overlay, dashboard.lastChild);
       else dashboard.append(overlay);
+      overlay.show();
     });
   }
 
@@ -133,7 +133,7 @@ export class CoinApiRepository extends DocumentClient {
       [...collections].forEach((dd) => {
         for (const name of { favorites, archive }[dd.name]) {
           const clone = dd.options[0].cloneNode(true);
-          clone.id = name;
+          // clone.id = name;
           clone.value = name;
           clone.textContent = name;
           if (dd.options[name]) dd.replaceChild(clone, dd.options[name]);

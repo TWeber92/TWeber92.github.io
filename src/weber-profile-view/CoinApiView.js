@@ -1,5 +1,5 @@
 import { handler as postForm } from "../../weber-profile-functions/postProjectForm.js";
-import { handler as postProject} from "../../weber-profile-functions/postProjectView.js";
+import { handler as postProject } from "../../weber-profile-functions/postProjectView.js";
 
 export class CoinApiView {
   #card;
@@ -10,16 +10,6 @@ export class CoinApiView {
     this.#html = data;
   }
 
-  get routes() {
-      const routes = new Map();
-      const actions = [
-        "coin-api/active",,
-      ];
-      for (const action of actions) {
-        routes.set(`#/project/${action}`, [postProject, postForm]);
-      }
-      return routes;
-    }
 
   set #html(data) {
     this.#card = `

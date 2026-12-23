@@ -17,14 +17,23 @@ export class CabBookingController {
   }
 
   async putCabBookingProjectInSlide(req, res) {
-    const { button, carousel } = req.body;
-    await this.#service.putCabBookingProjectInSlide(button, carousel.slides);
+    const { project, position, carousel } = req.body;
+    await this.#service.putCabBookingProjectInSlide(
+      project,
+      position,
+      carousel.slides,
+    );
     res.obj(null);
   }
 
   async postNewCab(req, res) {
     const { project, method, endpoint, payload } = req.body;
-    const result = await this.#service.postNewCab(project, method, endpoint, payload);
+    const result = await this.#service.postNewCab(
+      project,
+      method,
+      endpoint,
+      payload,
+    );
     res.obj(result || null);
   }
 }

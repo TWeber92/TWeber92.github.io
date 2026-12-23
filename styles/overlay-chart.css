@@ -1,21 +1,28 @@
 /* ==========================================================================
    OVERLAY: CHART VIEW  (#overlay that contains #controls)
    History and aggregate explorer: filter bar, chart, KPI strip, details.
+   #overlay is a <dialog>. Opened with show() it fills its positioned ancestor
+   (the slide) and scrolls inside itself instead of growing past it.
    Scoped with :has(> #controls) so it loads alongside the other overlay
    files with no conflicts and no JS class toggling.
    ========================================================================== */
 
 #dashboard #overlay:has(> #controls) {
-  --visual-min: 280px; /* the chart's floor: track and contents all read this */
-
   position: absolute;
   inset: 0;
   display: grid;
-  /* DOM order: #close, #controls, #visual, #summary, #details */
+  /* DOM order: form[method="dialog"] > #close, #controls, #visual, #summary, #details */
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(var(--visual-min), 1fr) auto auto;
+  grid-template-rows: auto auto minmax(14rem, 1fr) auto auto;
   gap: 0.875rem;
   padding: 1rem;
+  /* reset the <dialog> defaults (fit-content, centered, white, bordered) */
+  margin: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border-color: var(--phosphor);
   border-radius: 8px;
   background:
     radial-gradient(
@@ -27,12 +34,19 @@
   color: var(--phosphor-mist);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 100;
   box-sizing: border-box;
 
-  &[hidden] {
+  /* display: grid above would beat the browser's closed-dialog hiding */
+  &:not([open]) {
     display: none;
+  }
+
+  &::backdrop {
+    background: transparent;
   }
 
   &,
@@ -42,10 +56,14 @@
     box-sizing: border-box;
   }
 
-  /* ::CLOSE BUTTON:: */
-  & > #close {
+  /* ::CLOSE BUTTON:: nested in <form method="dialog">, which closes the dialog natively */
+  & > form[method="dialog"] {
     justify-self: end;
     align-self: start;
+    margin: 0;
+  }
+
+  & #close {
     min-width: 2.25rem;
     height: 2.25rem;
     padding: 0 0.6rem;
@@ -94,11 +112,12 @@
     }
 
     /* ::HISTORY OPTIONS (Max Results / Qualities / Order) side by side:: */
+    & #range,
     & #history,
     & #aggregate {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) auto;
       gap: 0.75rem 1rem;
       align-items: end;
       min-width: 0;
@@ -188,7 +207,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    min-height: var(--visual-min);
+    min-height: 14rem;
     padding: 0.875rem;
     border: 1px solid var(--phosphor-deep);
     border-radius: 0.375rem;
@@ -223,7 +242,7 @@
     & #plotFrame {
       width: 100%;
       height: 100%;
-      min-height: calc(var(--visual-min) - 2.5rem);
+      min-height: 12rem;
       display: grid;
       grid-template-columns: auto 1fr;
       grid-template-rows: 1fr auto;
@@ -248,7 +267,7 @@
     & #plotArea {
       position: relative;
       min-width: 0;
-      min-height: calc(var(--visual-min) - 5rem);
+      min-height: 10rem;
       border-left: 1px solid rgb(var(--phosphor-rgb) / 0.35);
       border-bottom: 1px solid rgb(var(--phosphor-rgb) / 0.35);
       background: rgba(2, 6, 4, 0.45);
@@ -425,8 +444,6 @@
   }
 
   @media (max-width: 600px) {
-    --visual-min: 220px;
-
     & #yAxis,
     & #xAxis {
       font-size: 0.62rem;

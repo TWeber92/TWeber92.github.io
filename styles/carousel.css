@@ -165,7 +165,7 @@
     gap: 2rem;
     margin-top: 2rem;
 
-    & > button {
+    & > a {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -177,11 +177,12 @@
       color: var(--text);
       font-size: 1.2rem;
       cursor: pointer;
+      text-decoration: none;
       transition: background 0.2s;
     }
   }
 
-  & .carousel-controls > button:hover,
+  & .carousel-controls > a:hover,
   & .dot:hover {
     background: var(--bg-panel);
     color: var(--phosphor);
@@ -204,7 +205,7 @@
     cursor: pointer;
     transition: background 0.2s;
 
-    &[data-option="active"] {
+    &[data-pos="active"] {
       transform: scale(1.1);
       border: 2px solid var(--phosphor);
     }

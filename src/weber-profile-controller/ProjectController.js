@@ -12,19 +12,17 @@ export class ProjectController {
   }
 
   putEndpointsInSelection(req, res) {
-    this.#service.putEndpointsInSelection(
-      req.body.method,
-      req.body.routes,
-      req.body.project,
-    );
+    const { method, routes, project } = req.body;
+    this.#service.putEndpointsInSelection(method, routes, project);
     res.obj(null);
   }
   putInputControlsInClient(req, res) {
     this.#service.putInputControlsInClient(req.body.project, req.body.endpoint);
     res.obj(null);
   }
-  putClientBodyOnOffDisplay(req, res) {
-    this.#service.putClientBodyOnOffDisplay(req.body.project);
+  putRequiredOnTextarea(req, res) {
+    const { textarea } = req.body;
+    this.#service.putRequiredOnTextarea(textarea);
     res.obj(null);
   }
   handleTextAreaFormat(req, res) {

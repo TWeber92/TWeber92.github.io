@@ -66,6 +66,9 @@
 //     return WeberProfileError.#x;
 //   }
 // }
+
+import { DocumentStore } from "../DocumentStore.js";
+import { HtmlStore } from "../HtmlStore.js";
 export class WeberProfileError extends Error {
   static #node;
   static #x;
@@ -101,8 +104,9 @@ export class WeberProfileError extends Error {
 
   static hideNode() {
     WeberProfileError.#clearTimers();
-    if (WeberProfileError.#node) {
-      WeberProfileError.#node.hidden = true;
+    const node = WeberProfileError.#node;
+    if (node?.isConnected && node.matches(":popover-open")) {
+      node.hidePopover();
     }
     if (WeberProfileError.#countdownEl) {
       WeberProfileError.#countdownEl.textContent = "";
@@ -122,24 +126,26 @@ export class WeberProfileError extends Error {
 
   toToast({ seconds = 0, messages = {}, autoHideMs = 8000 } = {}) {
     const hasCustomMessages = Object.keys(messages).length > 0;
-    if (!hasCustomMessages)
+    if (!hasCustomMessages) {
       messages = {
         remain: (remaining) => `${remaining}s remaining`,
         extend: "",
       };
+    }
     const formatCountdown = (remaining) =>
       remaining > 0 ? messages.remain(remaining) : messages.extend;
-    WeberProfileError.#clearTimers();
-    this.node.hidden = false;
 
-    const time = document.createElement("span");
-    time.className = "toast-time";
-    time.textContent = new Date(this.#timestamp).toLocaleString("en-US", {
-      month: "long",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
+    WeberProfileError.#clearTimers();
+    this.node.showPopover();
+    const span = `<span id="time" 
+                    class="toast-time">
+                    ${new Date(this.#timestamp).toLocaleString("en-US", {
+                      month: "long",
+                      day: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}</span>`;
+    const { time } = HtmlStore.from(span).nodes;
     const countdownEl = WeberProfileError.#countdownEl;
     if (seconds > 0 && countdownEl) {
       const startedAt = Date.now();
@@ -170,31 +176,26 @@ export class WeberProfileError extends Error {
   }
 
   static postErrorNode() {
-    WeberProfileError.#node = Object.assign(document.createElement("div"), {
-      id: "overlay",
-      className: "error-banner",
-    });
-    WeberProfileError.#countdownEl = Object.assign(
-      document.createElement("span"),
-      {
-        id: "toast-countdown",
-        className: "toast-countdown",
-        hidden: true,
-      },
+    const node = document.body.appendChild(
+      DocumentStore.createDivElement({
+        id: "exception",
+        className: "error-banner",
+      }).node,
     );
-    WeberProfileError.#x = Object.assign(document.createElement("button"), {
-      id: "close",
-      type: "button",
-      innerHTML: "✕",
-    });
-    WeberProfileError.#x.hidden = false;
-
-    document.body.prepend(WeberProfileError.#node);
-    WeberProfileError.#node.append(
-      WeberProfileError.#countdownEl,
-      WeberProfileError.#x,
-    );
-    WeberProfileError.#node.hidden = true;
+    node.popover = "manual";
+    node.hidePopover();
+    WeberProfileError.#node = node;
+    const countdown = `<span id="count" 
+                             class="toast-countdown"
+                             hidden> 
+                             </span>`;
+    const closeBtn = `<button id="close" 
+                              type="button" 
+                              popovertarget="exception">✕</button>`;
+    const { count, close } = HtmlStore.from(countdown + closeBtn).nodes;
+    WeberProfileError.#countdownEl = count;
+    WeberProfileError.#x = close;
+    node.append(count, close);
   }
 
   static get node() {

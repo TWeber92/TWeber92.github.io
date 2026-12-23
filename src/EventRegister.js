@@ -1,4 +1,4 @@
-import { event } from "../weber-profile-functions/index.js";
+import { event, request } from "../weber-profile-functions/index.js";
 
 export class EventRegister {
   constructor() {
@@ -28,12 +28,6 @@ export class EventRegister {
       await event(e);
     });
   }
-  #registerSubmitListener() {
-    document.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await event(e);
-    });
-  }
   async #registerPointerListeners() {
     document.addEventListener("mouseover", async (e) => {
       if (e.target.nodeType !== 1) return;
@@ -44,47 +38,59 @@ export class EventRegister {
       await event(e);
     });
   }
-  async #registerChangeListener() {
-    document.addEventListener("change", async (e) => {
-      await event(e);
-    });
-  }
   async #registerLoadedListener() {
     window.addEventListener("load", async (e) => {
       await event(this.#patchEvent(e, "UI", "post"));
-      this.#registerWindowStateListener();
+      await this.#registerWindowStateListener();
     });
   }
   async #registerWindowStateListener() {
-    this.#handleIncomingUrl(EventRegister.viewInstance.views);
+    const views = EventRegister.viewInstance.views;
+    await request(views);
     window.addEventListener("popstate", async (e) => {
-      if (!e.state) return;
-      await event({
-        type: e.state.type,
-        target: { ...e.state },
-        composedPath: () => [{ ...e.state }],
-      });
+      if (!e.state) return await request(views);
     });
   }
-  #handleIncomingUrl(views) {
-    const routeRegistry = Object.values(views)
-      .map((view) => view.routes)
-      .filter(Boolean);
-    const rawHash = window.location.hash;
-    const [pathName = "", hashSearch = ""] = rawHash.split("?");
-    console.log(pathName);
-    const params = new URLSearchParams(hashSearch);
-    console.log(params);
-    params.sort();
-    const query = params.toString();
-    const handlers = routeRegistry
-      .find((routeMap) => routeMap.has(pathName))
-      ?.get(pathName);
-    const payload = {
-      pathName,
-      params: query ? params : null,
-    };
-    if (handlers) for (const handler of handlers) handler(payload);
+  async registerToggleListener() {
+    document.body.addEventListener("toggle", async (e) => {
+      const form = e.target?.form;
+      if (!form) return;
+      const [baseRoute] = window.location.hash.split("?");
+      const queryString = new URLSearchParams(
+        new FormData(form, e.submitter),
+      ).toString();
+      window.location.hash = `${baseRoute}?${queryString}`;
+      await request(EventRegister.viewInstance.views);
+    });
+  }
+  async #registerChangeListener() {
+    document.body.addEventListener("change", async (e) => {
+      const element = e.target;
+      const form = element?.form;
+      if (form?.actions && form.checkValidity()) {
+        form.requestSubmit();
+        form.actions.selectedIndex = 0;
+      }
+      if (form?.radio) form.requestSubmit();
+      else await event(e);
+    });
+  }
+  async #registerSubmitListener() {
+    document.body.addEventListener(
+      "submit",
+      async (e) => {
+        const form = e.target;
+        if (form.method === "dialog") return;
+        e.preventDefault();
+        const [baseRoute] = window.location.hash.split("?");
+        const queryString = new URLSearchParams(
+          new FormData(form, e.submitter),
+        ).toString();
+        window.location.hash = `${baseRoute}?${queryString}`;
+        await request(EventRegister.viewInstance.views);
+      },
+      { capture: true },
+    );
   }
   #patchEvent(e, tagName, id) {
     e.composedPath = () => [{ tagName, id }];

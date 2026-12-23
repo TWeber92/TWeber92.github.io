@@ -24,47 +24,50 @@ export class IoTSiteWiseView {
     this.#html = data;
   }
 
-  get routes() {
-    const routes = new Map();
-    const actions = [
-      "iot-sitewise/active/CHILD1",,
-    ];
-    for (const action of actions) {
-      routes.set(`#/project/${action}`, [postProject, updateIoTSitewise]);
-    }
-    return routes;
-  }
+  // get routes() {
+  //   const routes = new Map();
+  //   const actions = [
+  //     "iot-sitewise/active/CHILD1",,
+  //   ];
+  //   for (const action of actions) {
+  //     routes.set(`#/project/${action}`, [postProject, updateIoTSitewise]);
+  //   }
+  //   return routes;
+  // }
 
   set #html(data) {
-    this.#staging = `<div id="staging" data-project="iot-sitewise"></div>`;
+    this.#staging = `<form id="staging" data-project="iot-sitewise"></form>`;
     this.#assets = `
                 <form id="assets" name="iot-sitewise"></form>`;
     this.#overlay = `
-            <div id="overlay" data-for="iot-sitewise">
-              <button id="close">X</button>
-            </div>`;
+            <dialog id="overlay" data-for="iot-sitewise">
+              <form method="dialog"><button id="close">X</button></form>
+            </dialog>`;
     this.#lines = `
-                <div id="lines">
-                  <button id="line"></button>
-                </div>
-              `;
+              <nav id="lines" aria-label="Extrusion lines">
+                <ul>
+                  <li>
+                    <a class="line" href="#/project/iot-sitewise/active"></a>
+                  </li>
+                </ul>
+              </nav>`;
     this.#line = `
-            <label id="parent">
-              <input type="radio" 
-              id="line"
-              name="equipment" 
-              value="${data.name}" 
+            <label for="${data.name}" id="line">
+              <input id="${data.name}"
+              type="radio" 
+              name="radio" 
+              value="${data.id}" 
               data-id="${data.id}" 
               class="status-${data.status}">
               <span>${data.name}<br>${data.status === 1 ? "Active" : "Maintenance"}</span>
             </label>`;
 
     this.#machine = `
-            <label id="child">
-              <input id="machine" 
+            <label for="" id="machine">
+              <input
               type="radio" 
-              name="equipment" 
-              value="" data-id=""
+              name="radio" 
+              data-id=""
               class="status-${data.status}">
               <span></span>
             </label>`;
@@ -92,24 +95,26 @@ export class IoTSiteWiseView {
                   </select>
                   <span class="error" hidden></span>
                 </label>
-                <label>
-                  <span>Start Date</span>
-                  <input
-                    id="startDate"
-                    name="startDate"
-                    type="date"
-                    required>
-                  <span class="error" hidden></span>
-                </label>
-                <label>
-                  <span>End Date</span>
-                  <input
-                    id="endDate"
-                    name="endDate"
-                    type="date"
-                    required>
-                  <span class="error" hidden></span>
-                </label>
+                <div id="range">
+                  <label>
+                    <span>Start Date</span>
+                    <input
+                      id="startDate"
+                      name="startDate"
+                      type="date"
+                      required>
+                    <span class="error" hidden></span>
+                  </label>
+                  <label>
+                    <span>End Date</span>
+                    <input
+                      id="endDate"
+                      name="endDate"
+                      type="date"
+                      required>
+                    <span class="error" hidden></span>
+                  </label>
+                </div>
                 <button name="apply" type="submit">
                   Apply
                 </button>
@@ -215,7 +220,7 @@ export class IoTSiteWiseView {
                 <span id="tileBack">
                   <span data-field=""></span>
                 </span>
-                <button id="tileDrill" type="button" data-project="iot-sitewise" data-drill></button>
+                <a id="drill" href="#/project/iot-sitewise/active" data-drill></a>
               </label>
             </div>`;
     this.#tree = `
@@ -226,13 +231,15 @@ export class IoTSiteWiseView {
               </svg>
             </div>`;
     this.#node = `
-                <g id="asset" class="tree-node" data-id="" data-name="">
+              <a id="asset" href="#/project/iot-sitewise/active">
+                <g class="tree-node" data-id="" data-name="">
                   <rect id="node" class="node-box" rx="4" ry="4"></rect>
                   <text class="node-title"></text>
                   <text class="node-meta"></text>
                   <title></title>
-                </g>`;
-    this.#back = `<button id="back" data-name="iot-sitewise" type="button">←</button>`;
+                </g>
+              </a>`;
+    this.#back = `<button id="back" name="back" value="true" type="submit">←</button>`;
     this.#edge = `<path id="edge" />`;
   }
   #to() {

@@ -23,23 +23,35 @@ export class HeaderView {
 
   set #html(_) {
     this.#headerContext = `
-      <h3 id="title">Rad Tad</h3>
-      <menu id="menu" class="nav-desktop" aria-label="Main navigation"></menu>
-      <button id="hamburger" class="menu-hamburger" aria-label="Toggle menu">
-        🍔
-      </button>
-      <nav id="navMenu" class="nav-mobile" hidden aria-label="Mobile navigation"></nav>
-    `;
+                <h3 id="title">Rad Tad</h3>
+                <nav id="menu" 
+                     class="nav-desktop"
+                     popover
+                     aria-label="Main navigation">
+                     <ul></ul></nav>
+                <button id="hamburger" 
+                        type="button" 
+                        popovertarget="menu" 
+                        aria-label="Toggle menu">🍔</button>`;
     this.#headerBtns = `
-        <button id="about" data-nav-item class="nav-item">
-          👤About
-        </button>
-        <button id="contact"data-nav-item class="nav-item">
-          🔎Contact
-        </button>
-        <button id="projects" data-nav-item class="nav-item">
-          🈸Projects
-        </button>`;
+                <li id="about" class="nav-entry">
+                  <a href="#/page/about" data-nav-item class="nav-item">
+                    <span aria-hidden="true">👤</span>
+                    <span>About</span>
+                  </a>
+                </li>
+                <li id="contact" class="nav-entry">
+                  <a href="#/page/contact" data-nav-item class="nav-item">
+                    <span aria-hidden="true">📧</span>
+                    <span>Contact</span>
+                  </a>
+                </li>
+                <li id="projects" class="nav-entry">
+                  <a href="#/page/projects" data-nav-item class="nav-item">
+                    <span aria-hidden="true">🈸</span>
+                    <span>Projects</span>
+                  </a>
+                </li>`;
   }
 
   #to() {

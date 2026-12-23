@@ -6,9 +6,9 @@ export class IoTSiteWiseController {
   #service;
 
   async getAssetHierarchyTree(req, res) {
-    const { assetId, project, allowedSuffixes } = req.body;
+    const { assetIds, project, allowedSuffixes } = req.body;
     const result = await this.#service.getAssetHierarchyTree(
-      assetId,
+      assetIds,
       project,
       allowedSuffixes,
     );
@@ -17,99 +17,109 @@ export class IoTSiteWiseController {
 
   async getAssetPropertyHistoricalValues(req, res) {
     //Default + Override
-    const { assetId, project, machine, form } = req.body;
     const {
+      assetIds,
+      project,
+      machine,
       propertyNames,
       startDate,
       endDate,
       maxResults,
       qualities,
-      ordering,
-    } = form;
+      timeOrdering,
+    } = req.body;
     const result = await this.#service.getAssetPropertyHistoricalValues(
-      assetId,
+      assetIds,
       project,
       machine,
-      !assetId
-        ? {
-            propertyNames: [propertyNames.value],
-            startDate: startDate.value,
-            endDate: endDate.value,
-            maxResults: Number(maxResults.value) || 20,
-            timeOrdering: ordering.value,
-            qualities: [qualities.value],
-          }
-        : null,
+      {
+        startDate,
+        endDate,
+        maxResults,
+        timeOrdering,
+        qualities: [qualities],
+        propertyNames: [propertyNames],
+      },
     );
     res.obj(result || null);
   }
 
   async getAssetPropertyAggregateValues(req, res) {
     //Default + Override
-    const { assetId, project, machine, form } = req.body;
-    const { propertyNames, startDate, endDate, aggregates, intervals } = form;
-    console.log(aggregates);
-    
-    const result = await this.#service.getAssetPropertyAggregateValues(
-      assetId,
+    const {
+      assetIds,
       project,
       machine,
-      !assetId
-        ? {
-            propertiesNeeded: [propertyNames.value],
-            startTime: startDate.value,
-            endTime: endDate.value,
-            aggregateTypes: [aggregates.value],
-            interval: intervals.value,
-          }
-        : null,
+      propertyNames,
+      startTime,
+      endTime,
+      aggregateTypes,
+      interval,
+    } = req.body;
+    const result = await this.#service.getAssetPropertyAggregateValues(
+      assetIds,
+      project,
+      machine,
+      {
+        endTime,
+        startTime,
+        interval,
+        propertyNames: [propertyNames],
+        aggregateTypes: [aggregateTypes],
+      },
     );
     res.obj(result || null);
   }
 
   async getAssetMetricLatestValue(req, res) {
-    const { project, assetId, allowedSuffixes } = req.body;
+    const { project, assetIds, allowedSuffixes } = req.body;
     const result = await this.#service.getAssetMetricLatestValue(
       project,
-      assetId,
+      assetIds,
       allowedSuffixes,
     );
     res.obj(result || null);
   }
 
   async putIoTSiteWiseProjectInSlide(req, res) {
-    const { button, carousel } = req.body;
-    await this.#service.putIoTSiteWiseProjectInSlide(button, carousel.slides);
+    const { project, position, carousel } = req.body;
+    await this.#service.putIoTSiteWiseProjectInSlide(
+      project,
+      position,
+      carousel.slides,
+    );
     res.obj(null);
   }
 
   async putLineAssetInStaging(req, res) {
-    const { project, depth, assetId } = req.body;
+    const { assetIds, project, depth } = req.body;
     const result = await this.#service.putLineAssetInStaging(
       project,
-      assetId,
+      assetIds,
       depth,
     );
     res.obj(result || null);
   }
 
   async putActiveAssetInDropdowns(req, res) {
-    const { assetId, project } = req.body;
+    const { project, depth, assetIds } = req.body;
     const result = await this.#service.putActiveAssetInDropdowns(
-      assetId,
       project,
+      assetIds,
+      depth,
     );
     res.obj(result || null);
   }
 
   putLinesBackInStaging(req, res) {
-    this.#service.putLinesBackInStaging(req.body.project);
+    const { project } = req.body;
+    this.#service.putLinesBackInStaging(project);
     res.obj(null);
   }
 
   deleteOverlayFromDashboard(req, res) {
-    const { element, key } = req.body;
-    const result = this.#service.deleteOverlayFromDashboard(element, key);
-    res.obj(result);
+    const { project } = req.body;
+    const result = this.#service.deleteOverlayFromDashboard(project);
+    res.obj(result || null);
   }
 }

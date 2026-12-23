@@ -97,6 +97,9 @@ export class SpringSecurityRepository extends DocumentClient {
       const security = this.#entity[k];
       const form = security.children[k];
       const authGroup = form.children.auth;
+      const { username, password } = form;
+      username.disabled = false;
+      password.disabled = false;
       authGroup.hidden = false;
     });
   }

@@ -78,8 +78,12 @@ export class AuthorsNovelsController {
   }
 
   async putAuthorsNovelsProjectInSlide(req, res) {
-    const { button, carousel } = req.body;
-    await this.#service.putAuthorsNovelsProjectInSlide(button, carousel.slides);
+    const { project, position, carousel } = req.body;
+    await this.#service.putAuthorsNovelsProjectInSlide(
+      project,
+      position,
+      carousel.slides,
+    );
     res.obj(null);
   }
 

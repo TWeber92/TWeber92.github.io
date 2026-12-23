@@ -90,9 +90,10 @@ export class CoinApiController {
   }
 
   async putCoinApiProjectInSlide(req, res) {
-    const { button, carousel } = req.body;
+    const { project, position, carousel } = req.body;
     const result = await this.#service.putCoinApiProjectInSlide(
-      button,
+      project,
+      position,
       carousel.slides,
     );
     res.obj(result || null);

@@ -3,26 +3,11 @@ import { Header } from "../weber-profile-entity/Header.js";
 import { HeaderView } from "../weber-profile-view/HeaderView.js";
 
 export class HeaderService {
-  constructor(repo, browser) {
+  constructor(repo) {
     this.#repo = repo;
-    this.#browser = browser;
   }
 
   #repo;
-  #browser;
-
-  getHeaderContext() {
-    const header = this.#repo.entity.header.children;
-    const buttons = this.#repo.getButtonsFromEntity();
-    const entity = Header.from({
-      header: this.#repo.entity.header,
-      mobile: this.#repo.entity.nav,
-      menu: header.menu,
-      hamburger: header.hamburger,
-      buttons,
-    });
-    return HeaderDTO.from(entity.to());
-  }
   putContextInHeader() {
     const { headerContext, headerBtns } = HeaderView.from({});
     const context = this.#repo.getHeaderContextWithHtml(headerContext);
@@ -33,8 +18,8 @@ export class HeaderService {
       hamburger: context.hamburger,
       mobile: context.navMenu,
       buttons,
-    }).to();
-    this.#repo.putHeaderAssemblyTogether(entity);
+    });
+    this.#repo.putHeaderAssemblyTogether(entity.to());
   }
 
   putMenuNavOnOffDisplay(menuBtn) {

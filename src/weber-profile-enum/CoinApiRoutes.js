@@ -1,6 +1,6 @@
 export const CoinApiRoutes = Object.freeze({
   GET: Object.freeze({
-    "/api/coin?stateName={stateName}": async (req, res, controller) =>
+    "/api/coin%3FstateName={stateName}": async (req, res, controller) =>
       controller.getQuarterByStateName(req, res), // Expects { stateName } in req.body or query
     "/api/me": async (req, res, controller) =>
       controller.getAuthenticatedUser(req, res), // Handles session cookie natively

@@ -36,9 +36,11 @@ export class MavenLibraryController {
   }
 
   async putMavenLibraryProjectInSlide(req, res) {
+    const { project, position, carousel } = req.body;
     await this.#service.putMavenLibraryProjectInSlide(
-      req.body.button,
-      req.body.carousel.slides,
+      project,
+      position,
+      carousel.slides,
     );
     res.obj(null);
   }

@@ -15,7 +15,7 @@ export class CarouselService {
     //Dynamically enhanced, wherever the button is selected, it appropriates carousel
     const { buttons } = CarouselView.from({});
     const btns = this.#repo.getCarouselPartsWithHtml(buttons);
-    this.#index = [...btns].findIndex((btn) => btn.name === name);
+    this.#index = [...btns].findIndex((btn) => btn.id === name);
     this.#putSlidesInPosition(btns);
     const slides = this.#repo.getSlidesFromCarousel();
     const entity = Carousel.from(slides);

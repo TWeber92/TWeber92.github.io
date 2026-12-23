@@ -1,5 +1,7 @@
 /* ==========================================================================
    OVERLAY: TREE VIEW  (#overlay that contains #treeFrame)
+   #overlay is a <dialog>. Opened with show() it fills its positioned ancestor
+   (the slide) and scrolls inside itself instead of growing past it.
    Scoped with :has(> #treeFrame) so it loads alongside the other overlay
    files with no conflicts and no JS class toggling.
    SVG sizes (font-size, stroke) are in viewBox units: the tree is 300 wide
@@ -10,33 +12,52 @@
   position: absolute;
   inset: 0;
   display: grid;
-  /* DOM order: #close, #treeFrame */
+  /* DOM order: form[method="dialog"] > #close, #treeFrame */
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: 0.875rem;
   padding: 1rem;
+  /* reset the <dialog> defaults (fit-content, centered, white, bordered) */
+  margin: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border: 1px solid var(--phosphor);
+  border-radius: 8px;
   background:
     radial-gradient(circle at top right, rgb(var(--phosphor-rgb) / 0.08), transparent 45%),
     linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
   color: var(--phosphor-mist);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 100;
   box-sizing: border-box;
 
-  &[hidden] {
+  /* display: grid above would beat the browser's closed-dialog hiding */
+  &:not([open]) {
     display: none;
+  }
+
+  &::backdrop {
+    background: transparent;
   }
 
   &, & *, & *::before, & *::after {
     box-sizing: border-box;
   }
 
-  /* ::CLOSE BUTTON:: */
-  & > #close {
+  /* ::CLOSE BUTTON:: nested in <form method="dialog">, which closes the dialog natively */
+  & > form[method="dialog"] {
     justify-self: end;
     align-self: start;
+    margin: 0;
+  }
+
+  & #close {
     min-width: 2.25rem;
     height: 2.25rem;
     padding: 0 0.6rem;
@@ -95,7 +116,7 @@
     min-width: 0;
     min-height: 240px;
     overflow: visible;
-    /* default is xMidYMid meet: scales the 600x260 tree to fit and centers it */
+    /* default is xMidYMid meet: scales the tree to fit and centers it */
 
     &[hidden] {
       display: none;
@@ -121,7 +142,26 @@
     }
   }
 
-  /* ::NODES:: */
+  /* ::NODES:: each node is <a href> > <g class="tree-node">. The <a> is the
+     link and the focus target; the <g> carries the look. */
+  & #treeNodes a {
+    cursor: pointer;
+    outline: none;
+    text-decoration: none;
+
+    /* keyboard focus lands on the <a>, so the focus look is keyed to it */
+    &:focus-visible .node-box {
+      fill: var(--surface-hover);
+      stroke: var(--phosphor);
+      stroke-width: 1.5;
+      filter: drop-shadow(0 0 6px rgb(var(--phosphor-rgb) / 0.45));
+    }
+
+    &:focus-visible .node-title {
+      fill: var(--phosphor);
+    }
+  }
+
   & .tree-node {
     cursor: pointer;
     outline: none;
@@ -149,7 +189,7 @@
     & .node-meta {
       fill: var(--phosphor-soft);
       font-family: inherit;
-      font-size: 7px;
+      font-size: 6.5px;
       opacity: 0.8;
       pointer-events: none;
       user-select: none;
@@ -166,15 +206,13 @@
       fill: var(--phosphor);
     }
 
-    &:hover .node-box,
-    &:focus-visible .node-box {
+    &:hover .node-box {
       fill: var(--surface-hover);
       stroke: var(--phosphor);
       filter: drop-shadow(0 0 6px rgb(var(--phosphor-rgb) / 0.45));
     }
 
-    &:hover .node-title,
-    &:focus-visible .node-title {
+    &:hover .node-title {
       fill: var(--phosphor);
     }
 

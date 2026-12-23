@@ -9,16 +9,23 @@
      data-quality  GOOD | UNCERTAIN | BAD
      data-drill    present when drill metadata is available
    ========================================================================== */
-
+#dashboard:has(#overlay #tiles) {
+  position: relative;
+}
 #dashboard #overlay:has(> #tiles) {
   position: absolute;
   inset: 0;
   display: grid;
-  /* DOM order: #close, #tiles */
+  /* DOM order: form[method="dialog"] > #close, #tiles */
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: 0.875rem;
   padding: 1rem;
+  margin: 0;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  border-color: var(--phosphor);
   border-radius: 8px;
   background:
     radial-gradient(
@@ -34,6 +41,7 @@
   z-index: 100;
   box-sizing: border-box;
 
+  &:not([open]),
   &[hidden] {
     display: none;
   }
@@ -45,10 +53,14 @@
     box-sizing: border-box;
   }
 
-  /* ::CLOSE BUTTON:: */
-  & > #close {
+  /* ::CLOSE BUTTON:: (nested inside <form method="dialog">) */
+  & > form[method="dialog"] {
+    margin: 0;
     justify-self: end;
     align-self: start;
+  }
+
+  & #close {
     min-width: 2.25rem;
     height: 2.25rem;
     padding: 0 0.6rem;
@@ -204,7 +216,7 @@
       display: none; /* Chrome, Safari, Edge */
     }
 
-    & #tileDrill {
+    & #drill {
       display: block;
       width: 100%;
       margin-top: 0.25rem;
@@ -216,6 +228,7 @@
       font: inherit;
       font-weight: 600;
       text-align: center;
+      text-decoration: none;
       cursor: pointer;
 
       &:hover,
@@ -283,7 +296,7 @@
     line-height: 1.1;
     color: var(--accent);
     overflow-wrap: anywhere;
-    text-wrap: balance; /* long text values like a line name wrap evenly */
+    text-wrap: balance;
   }
 
   & #tileUnit {
@@ -293,7 +306,7 @@
   }
 
   & #tileMeta {
-    margin-top: auto; /* pin the age line to the bottom so tiles with and without a bar line up */
+    margin-top: auto;
     font-size: 0.68rem;
     color: var(--phosphor-soft);
     opacity: 0.7;

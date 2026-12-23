@@ -6,6 +6,7 @@ import { CoinApiController } from "./weber-profile-controller/CoinApiController.
 import { HeaderController } from "./weber-profile-controller/HeaderController.js";
 import { IoTSiteWiseController } from "./weber-profile-controller/IoTSiteWiseController.js";
 import { MavenLibraryController } from "./weber-profile-controller/MavenLibraryController.js";
+import { PageController } from "./weber-profile-controller/PageController.js";
 import { ProjectController } from "./weber-profile-controller/ProjectController.js";
 import { SpringSecurityController } from "./weber-profile-controller/SpringSecurityController.js";
 import { CloudFlareBaseUrls } from "./weber-profile-enum/CloudFlareBaseUrls.js";
@@ -18,6 +19,7 @@ import { CoinApiRepository } from "./weber-profile-repository/CoinApiRepository.
 import { HeaderRepository } from "./weber-profile-repository/HeaderRepository.js";
 import { IoTSiteWiseRepository } from "./weber-profile-repository/IoTSiteWiseRepository.js";
 import { MavenLibraryRepository } from "./weber-profile-repository/MavenLibraryRepository.js";
+import { PageRepository } from "./weber-profile-repository/PageRepository.js";
 import { ProjectRepository } from "./weber-profile-repository/ProjectRepository.js";
 import { SpringSecurityRepository } from "./weber-profile-repository/SpringSecurityRepository.js";
 import { AuthorsNovelsService } from "./weber-profile-service/AuthorsNovelsService.js";
@@ -27,6 +29,7 @@ import { CoinApiService } from "./weber-profile-service/CoinApiService.js";
 import { HeaderService } from "./weber-profile-service/HeaderService.js";
 import { IoTSiteWiseService } from "./weber-profile-service/IoTSiteWiseService.js";
 import { MavenLibraryService } from "./weber-profile-service/MavenLibraryService.js";
+import { PageService } from "./weber-profile-service/PageService.js";
 import { ProjectService } from "./weber-profile-service/ProjectService.js";
 import { SpringSecurityService } from "./weber-profile-service/SpringSecurityService.js";
 import { Logger } from "./weber-profile-utility/Logger.js";
@@ -41,6 +44,7 @@ export class Application {
     const controllers = Application.#controllers;
     this.#buildClients();
     controllers.headerController = this.#buildHeader(views.headerView);
+    controllers.pageController = this.#buildPage(views.page);
     controllers.carouselController = this.#buildCarousel(views.carouselView);
     controllers.projectController = this.#buildProject(
       views.projectView,
@@ -72,6 +76,7 @@ export class Application {
       iotSitewise: RenderBaseUrls.IOT_SITEWISE,
       coinApi: CloudFlareBaseUrls.COIN_API,
       profileApi: CloudFlareBaseUrls.PROFILE_API,
+      localIcons: "../assets/icons/",
     };
 
     for (const [key, val] of Object.entries(baseUrls))
@@ -82,6 +87,11 @@ export class Application {
     const repo = new HeaderRepository(view);
     const service = new HeaderService(repo);
     return new HeaderController(service);
+  }
+  #buildPage(view) {
+    const repo = new PageRepository(view, this.#clients.localIcons);
+    const service = new PageService(repo);
+    return new PageController(service);
   }
   #buildCarousel(view) {
     const repo = new CarouselRepository(view);

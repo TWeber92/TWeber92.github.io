@@ -1,9 +1,9 @@
 import { Application } from "../src/Application.js";
 import { TerminalException } from "../src/weber-profile-exception/WeberProfileError.js";
+import { handler as postProjectForm } from "./postProjectForm.js";
+import { handler as updateSiteWiseView } from "./updateSiteWiseView.js";
 
 export const handler = async (e) => {
-  console.log(e);
-  
   let responseBody;
   const {
     springSecurityController,
@@ -15,25 +15,11 @@ export const handler = async (e) => {
     carouselController,
   } = Application.controllers;
 
-  const [, , projectKey, pos] = e.pathName ? e.pathName.split("/") : [];
-  const button = e.pathName ? { name: projectKey, dataset: { pos } } : e.target;
-  const targetPath = `#/project/${button.name}/active`;
-  if (window.location.pathname !== targetPath)
-    history.pushState(
-      {
-        type: e.type,
-        tagName: button.tagName,
-        id: button.id,
-        name: button.name,
-        dataset: { pos: button.dataset.pos },
-      },
-      "",
-      targetPath,
-    );
+  const [, , project, position] = e.pathName.split("/");
 
-  const req = { body: { button } };
+  const req = { body: { project, position } };
   const res = { obj: (data) => (responseBody = data) };
-  await carouselController.getCarouselSlides(req, res); //args - none
+  await carouselController.getCarouselSlides(req, res);
   req.body.carousel = responseBody.to(); //CarouselDTO obj
 
   const router = {
@@ -51,6 +37,9 @@ export const handler = async (e) => {
       await iotSiteWiseController.putIoTSiteWiseProjectInSlide(req, res), //args - button, carousel.slides
   };
 
-  await router[button.name]();
+  await router[project]();
   if (responseBody instanceof TerminalException) responseBody.toTerminal();
+
+  if (project === "iot-sitewise" && e.params) updateSiteWiseView(e);
+  else if (e.params) postProjectForm(e);
 };

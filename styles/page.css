@@ -1,0 +1,249 @@
+/* ==========================================================================
+   PAGE  (dialog#page-overlay > article#article)
+   The shared skeleton for About, Contact and Projects:
+     header (title + subtitle, close)  >  main (later)  >  footer (stack marquee)
+   The dialog is a full-window stage; the article is the page, centered at
+   --page-width. Set data-page on the dialog to vary the width per page type.
+   Works with show() and showModal(). Reads tokens.css.
+   ========================================================================== */
+
+#page-overlay {
+  --page-width: 72vw; /* between two thirds and three quarters of the window */
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  background: rgb(0 0 0 / 0.55);
+  color: var(--phosphor-mist);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 200;
+  box-sizing: border-box;
+
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+
+  &::backdrop {
+    background: transparent; /* the dialog itself carries the scrim */
+  }
+
+  /* page types: adjust the width here, nothing else changes */
+  &[data-page="about"],
+  &[data-page="contact"] {
+    --page-width: 66vw;
+  }
+
+  &[data-page="projects"] {
+    --page-width: 75vw;
+  }
+
+  /* ::PAGE:: */
+  & > #article {
+    display: flex;
+    flex-direction: column;
+    width: clamp(20rem, var(--page-width), 80rem);
+    min-height: calc(100dvh - 2rem);
+    margin: 0 0 auto auto;
+    border: 3px solid var(--phosphor-deep);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(
+        circle at top right,
+        rgb(var(--phosphor-rgb) / 0.08),
+        transparent 45%
+      ),
+      linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+    overflow: hidden;
+
+    /* the main section that comes later fills the space between header and footer */
+    & > main {
+      flex: 1;
+      min-width: 0;
+      padding: 1.5rem;
+    }
+  }
+
+  /* ::HEADER:: title and subtitle left, close right */
+  & #header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgb(var(--phosphor-rgb) / 0.22);
+
+    & hgroup {
+      min-width: 0;
+
+      & h1 {
+        margin: 0;
+        color: var(--phosphor);
+        font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+
+        &::before {
+          content: "> ";
+          color: var(--phosphor-bright);
+        }
+      }
+
+      & p {
+        margin: 0.4rem 0 0;
+        color: var(--phosphor-soft);
+        font-size: 0.85rem;
+        line-height: 1.5;
+        opacity: 0.85;
+      }
+    }
+
+    & form {
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    & form button {
+      min-width: 2.25rem;
+      height: 2.25rem;
+      padding: 0 0.6rem;
+      border: 1px solid var(--phosphor-edge);
+      border-radius: 0.25rem;
+      background: var(--surface-btn);
+      color: var(--phosphor-soft);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition:
+        background-color 140ms ease,
+        color 140ms ease,
+        border-color 140ms ease,
+        box-shadow 140ms ease;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--phosphor);
+        color: #000;
+        border-color: var(--phosphor);
+        box-shadow: 0 0 12px rgb(var(--phosphor-rgb) / 0.35);
+        outline: none;
+      }
+    }
+  }
+
+  /* ::FOOTER:: a short strip with the stack icons */
+  & #footer {
+    padding: 0.5rem 1rem;
+    border-top: 1px solid rgb(var(--phosphor-rgb) / 0.22);
+    background: var(--surface-1);
+  }
+
+  /* ::MARQUEE:: viewport clips, track holds the items in one row.
+     Static for now; add data-loop to the track (with the list duplicated)
+     to scroll it. */
+  & .marquee-viewport {
+    overflow: hidden;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 6%,
+      #000 94%,
+      transparent
+    );
+  }
+
+  & .marquee-track {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    width: max-content;
+    outline: 2px solid red;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &[data-loop] {
+      animation: marquee-scroll 40s linear infinite;
+
+      &:hover {
+        animation-play-state: paused;
+      }
+    }
+  }
+
+  & .marquee-item {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2rem;
+  }
+
+  /* icons sit on a pale tile so black and dark-gray logos stay visible */
+  & .marquee-icon {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0.2rem;
+    border-radius: 0.3rem;
+    background: var(--phosphor-mist);
+
+    & svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  & .marquee-label {
+    color: var(--phosphor-soft);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+
+  /* ::COMPACT SCREENS:: */
+  @media (max-width: 768px) {
+    --page-width: 94vw;
+
+    padding: 0.5rem;
+
+    & > #article {
+      min-height: calc(100dvh - 1rem);
+    }
+
+    & #header {
+      padding: 1rem;
+    }
+  }
+}
+
+@keyframes marquee-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #page-overlay .marquee-track[data-loop] {
+    animation: none;
+  }
+}

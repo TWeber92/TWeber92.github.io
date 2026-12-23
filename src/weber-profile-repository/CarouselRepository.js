@@ -18,6 +18,7 @@ export class CarouselRepository extends DocumentClient {
       ({ carousel }) => carousel.firstChild.children,
     );
   }
+
   getCarouselPartsWithHtml(html) {
     return super.GET(html, (t) => HtmlStore.from(t).nodes);
   }

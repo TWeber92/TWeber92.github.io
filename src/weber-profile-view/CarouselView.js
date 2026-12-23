@@ -15,8 +15,9 @@ export class CarouselView {
 
   get routes() {
     const routes = new Map();
-    Array.from({ length: 7 }, (_, i) =>
-      routes.set(`#/slide/${i}`, [updateCarousel]),
+    routes.set("#/slide", [updateCarousel]);
+    ["prev", "next"].forEach((slug) =>
+      routes.set(`#/slide/${slug}`, [updateCarousel]),
     );
     return routes;
   }
@@ -50,15 +51,15 @@ export class CarouselView {
   set #html(_) {
     this.#carousel = `
         <div id="track" class="carousel-track"></div>
-        <div id="controls" class="carousel-controls">
-          <button id="prev" data-option="prev" type="button" aria-label="Previous slide">‹</button>
-          <div class="carousel-dots" role="tablist">
-            <span id="prev" class="dot" data-option="prev" role="tab" aria-label="Slide 1"></span>
-            <span class="dot" data-option="active" role="tab" aria-label="Slide 2"></span>
-            <span id="next" class="dot" data-option="next" role="tab" aria-label="Slide 3"></span>
+        <nav id="controls" class="carousel-controls" aria-label="Slide navigation">
+          <a class="carousel-nav" href="#/slide/prev" data-pos="prev" aria-label="Previous slide">‹</a>
+          <div class="carousel-dots">
+            <a class="dot" href="#/slide/prev" data-pos="prev" aria-label="Slide 1"></a>
+            <a class="dot" data-pos="active" aria-label="Slide 2"></a>
+            <a class="dot" href="#/slide/next" data-pos="next" aria-label="Slide 3"></a>
           </div>
-          <button id="next" data-option="next" type="button" aria-label="Next slide">›</button>
-        </div>`;
+          <a class="carousel-nav" href="#/slide/next" data-pos="next" aria-label="Next slide">›</a>
+        </nav>`;
     this.#active = `
         <div id="active" class="carousel-slide" data-project>
           <div class="slide-card" data-option="active">
@@ -75,12 +76,12 @@ export class CarouselView {
           </div>
         </div>`;
     this.#buttons = `
-        <button id="project" name="spring-security">Spring REST Security</button>
-        <button id="project" name="authors-novels">Spring Novels</button>
-        <button id="project" name="cab-booking">Spring Cab Booking</button>
-        <button id="project" name="maven-library">Maven Library</button>
-        <button id="project" name="coin-api">Coin API</button>
-        <button id="project" name="iot-sitewise">AWS SiteWise</button>
+        <a id="spring-security" href="#/project/spring-security/active">Spring REST Security</a>
+        <a id="authors-novels" href="#/project/authors-novels/active">Spring Novels</a>
+        <a id="cab-booking" href="#/project/cab-booking/active">Spring Cab Booking</a>
+        <a id="maven-library" href="#/project/maven-library/active">Maven Library</a>
+        <a id="coin-api" href="#/project/coin-api/active">Coin API</a>
+        <a id="iot-sitewise" href="#/project/iot-sitewise/active">AWS SiteWise</a>
         <a href="/coin-collection-frontend/" target="_blank" rel="noopener noreferrer">Quarter Map Demo</a>`;
   }
 

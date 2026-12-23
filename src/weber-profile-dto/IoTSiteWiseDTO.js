@@ -23,6 +23,9 @@ export class IoTSiteWiseDTO {
   #dataType;
   #threshold;
 
+  #parent;
+  #children;
+
   constructor(data) {
     //Shared
     this.#meta = data.meta;
@@ -49,6 +52,9 @@ export class IoTSiteWiseDTO {
     this.#dataType = data.dataType;
     this.#timestamp = data.timestamp;
     this.#threshold = data.threshold;
+    //Assets
+    this.#parent = data;
+    this.#children = data.children;
   }
 
   #formatTimestamp(ts) {
@@ -110,6 +116,14 @@ export class IoTSiteWiseDTO {
           threshold: this.#thresholdLabel?.(),
           age: this.#ageLabel?.(this.now - this.#timestamp),
         },
+      },
+      assets: {
+        parent: {
+          id: this.#parent?.id,
+          name: this.#parent?.name,
+          properties: this.#parent?.properties,
+        },
+        children: this.#children,
       },
     };
   }

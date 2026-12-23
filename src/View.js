@@ -3,6 +3,7 @@ import { CarouselView } from "./weber-profile-view/CarouselView.js";
 import { CoinApiView } from "./weber-profile-view/CoinApiView.js";
 import { HeaderView } from "./weber-profile-view/HeaderView.js";
 import { IoTSiteWiseView } from "./weber-profile-view/IoTSiteWiseView.js";
+import { PageView } from "./weber-profile-view/PageView.js";
 import { ProjectView } from "./weber-profile-view/ProjectView.js";
 
 export class View {
@@ -15,6 +16,7 @@ export class View {
     this.#views.projectView = new ProjectView({})
     this.#views.siteWiseView = new IoTSiteWiseView({})
     this.#views.coinApi = new CoinApiView({})
+    this.#views.page = new PageView({})
   }
 
   get views() {

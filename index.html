@@ -17,10 +17,10 @@
       import { View } from "/src/View.js";
       import { EventRegister } from "/src/EventRegister.js";
       import { Application } from "/src/Application.js";
-
-      Application.viewInstance = new View();
+      const view = new View()
+      Application.viewInstance = view;
       new Application();
-      EventRegister.viewInstance = new View();
+      EventRegister.viewInstance = view;
       new EventRegister();
     </script>
   </body>
